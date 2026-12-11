@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工作站導覽與書籤管理中心</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        [x-cloak] { display: none !important; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        kbd {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-white"
+      x-data="bookmarkApp()"
+      @keydown.window="handleGlobalHotkey($event)">
+
+    <!-- Header Section -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <!-- Logo & Title -->
+                <div class="flex items-center space-x-3">
+                    <div class="p-2.5 bg-brand-600 rounded-xl shadow-lg shadow-brand-500/20 text-white">
+                        <i class="fa-solid fa-bolt text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                            工作站導覽中心
+                        </h1>
+                        <p class="text-xs text-slate-400">電力系統與常用資源一站式入口 (支援全域快捷鍵)</p>
+                    </div>
+                </div>
+
+                <!-- Global Filter Input & Add Button -->
+                <div class="flex items-center space-x-3 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" 
+                               x-model="filterKeyword" 
+                               placeholder="快速搜尋書籤 (名稱、網址)..." 
+                               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg pl-9 pr-8 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all">
+                        <button x-show="filterKeyword" 
+                                @click="filterKeyword = ''" 
+                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+
+                    <!-- Add Bookmark Button -->
+                    <button @click="showAddModal = true" 
+                            class="bg-brand-600 hover:bg-brand-500 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center space-x-1.5 shadow-md shadow-brand-600/20">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span class="hidden sm:inline">新增書籤</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- Keyboard Shortcut Guide Section (快捷鍵總表導引) -->
+        <section class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 shadow-lg backdrop-blur-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-700/50 pb-2.5">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-keyboard text-amber-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">全域快捷鍵快速指南 (直接按鍵即可直接開啟)</h2>
+                </div>
+                <button @click="showHotkeyGuide = !showHotkeyGuide" class="text-xs text-brand-400 hover:text-brand-300 transition-colors">
+                    <span x-text="showHotkeyGuide ? '收合指南' : '展開指南'"></span>
+                    <i :class="showHotkeyGuide ? 'fa-chevron-up' : 'fa-chevron-down'" class="fa-solid text-[10px] ml-1"></i>
+                </button>
+            </div>
+
+            <!-- Hotkey List Grid -->
+            <div x-show="showHotkeyGuide" x-transition class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 pt-1">
+                <template x-for="(bm, key) in hotkeyMap" :key="key">
+                    <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700/60 rounded-lg px-2.5 py-1.5">
+                        <span class="text-xs text-slate-300 truncate mr-1" x-text="bm.title"></span>
+                        <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-amber-300 bg-amber-950/60 border border-amber-500/40 rounded shadow-sm" x-text="key.toUpperCase()"></kbd>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <!-- Copy-to-Clipboard Toolbox (常用資料一鍵複製) -->
+        <section class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4 shadow-lg backdrop-blur-sm space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-700/50 pb-2.5">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-copy text-brand-400"></i>
+                    <h2 class="text-sm font-semibold text-slate-200">常用資料一鍵複製</h2>
+                </div>
+                <span class="text-[11px] text-slate-400">點擊卡片即可快速複製文字至剪貼簿</span>
+            </div>
+
+            <!-- Quick Copy Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                <template x-for="item in copyItems" :key="item.label">
+                    <button @click="copyToClipboard(item.value, item.label)" 
+                            class="group relative bg-slate-900/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 rounded-xl p-2.5 text-left transition-all flex flex-col justify-between space-y-1 hover:shadow-md">
+                        <div class="flex items-center justify-between w-full">
+                            <span class="text-[11px] font-medium text-slate-400 group-hover:text-brand-400 transition-colors truncate" x-text="item.label"></span>
+                            <i :class="copiedItem === item.label ? 'fa-solid fa-check text-emerald-400' : 'fa-regular fa-copy text-slate-500 group-hover:text-slate-300'" class="text-xs transition-colors"></i>
+                        </div>
+                        <div class="text-xs font-mono font-semibold text-slate-200 truncate w-full" x-text="item.value"></div>
+                    </button>
+                </template>
+            </div>
+        </section>
+
+        <!-- Dynamic Query Section (特定帶輸入框網站) -->
+        <section class="bg-slate-800/50 border border-slate-700/60 rounded-2xl p-5 shadow-xl backdrop-blur-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-sliders text-brand-500"></i>
+                    <h2 class="text-base font-semibold text-slate-200">特定系統與資源參數快速查詢</h2>
+                </div>
+                <span class="text-xs text-slate-400">輸入變數後按 Enter 或點擊查詢（新分頁開啟）</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 配電饋線單線圖 (FeederID) -->
+                <div class="bg-slate-900/60 border border-slate-700/80 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-diagram-project text-brand-400"></i>
+                            配電饋線單線圖
+                        </label>
+                        <span class="text-[10px] bg-brand-900/60 text-brand-300 px-1.5 py-0.5 rounded border border-brand-700/50">FeederID</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" 
+                               x-model="dynamicInputs.feederID" 
+                               @keyup.enter="openDynamic('feeder')"
+                               placeholder="例如: ZK58 / ZC56" 
+                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <button @click="openDynamic('feeder')" class="bg-brand-600 hover:bg-brand-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
+                            <span>查詢</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 配電室卡DSBN (TPCID) -->
+                <div class="bg-slate-900/60 border border-slate-700/80 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-id-card text-emerald-400"></i>
+                            配電室卡 DSBN
+                        </label>
+                        <span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-700/50">TPCID</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" 
+                               x-model="dynamicInputs.tpcID" 
+                               @keyup.enter="openDynamic('dsbn')"
+                               placeholder="請輸入 TPCID" 
+                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button @click="openDynamic('dsbn')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
+                            <span>查詢</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 變壓器TFMS (name) -->
+                <div class="bg-slate-900/60 border border-slate-700/80 rounded-xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt-lightning text-amber-400"></i>
+                            變壓器 TFMS
+                        </label>
+                        <span class="text-[10px] bg-amber-900/60 text-amber-300 px-1.5 py-0.5 rounded border border-amber-700/50">name</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" 
+                               x-model="dynamicInputs.tfmsName" 
+                               @keyup.enter="openDynamic('tfms')"
+                               placeholder="請輸入名稱" 
+                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button @click="openDynamic('tfms')" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
+                            <span>查詢</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 神秘金屬-股東持股查詢 (StockID) -->
+                <div class="bg-slate-900/60 border border-indigo-500/40 rounded-xl p-3.5 space-y-2 shadow-sm shadow-indigo-500/10">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-users-viewfinder text-indigo-400"></i>
+                            神秘金屬-股東持股
+                        </label>
+                        <span class="text-[10px] bg-indigo-900/60 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-700/50">StockID</span>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" 
+                               x-model="dynamicInputs.stockID" 
+                               @keyup.enter="openDynamic('stock')"
+                               placeholder="例如: 2330" 
+                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button @click="openDynamic('stock')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
+                            <span>查詢</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pinned Bookmarks Section (釘選最愛專區) -->
+        <section x-show="pinnedBookmarks.length > 0" class="space-y-3">
+            <div class="flex items-center space-x-2 text-slate-200 font-semibold text-sm border-b border-slate-800 pb-2">
+                <i class="fa-solid fa-thumbtack text-amber-400"></i>
+                <span>我的釘選最愛</span>
+                <span class="text-xs font-normal text-slate-500" x-text="`(${pinnedBookmarks.length})`"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <template x-for="bm in pinnedBookmarks" :key="'pinned-' + bm.url">
+                    <div class="group relative bg-slate-800/60 hover:bg-slate-800 border border-amber-500/30 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-200 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/5">
+                        <div class="space-y-2">
+                            <div class="flex items-start justify-between">
+                                <div class="p-2 rounded-lg bg-slate-900/80 group-hover:bg-amber-500/20 text-amber-400 transition-colors">
+                                    <i :class="bm.icon || 'fa-solid fa-link'" class="text-base"></i>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <!-- Hotkey Badge on Card -->
+                                    <template x-if="bm.hotkey">
+                                        <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/50 rounded" title="全域快捷鍵" x-text="bm.hotkey.toUpperCase()"></kbd>
+                                    </template>
+                                    <button @click.stop="togglePin(bm.url)" title="取消釘選" class="text-amber-400 hover:text-slate-400 transition-colors">
+                                        <i class="fa-solid fa-star text-sm"></i>
+                                    </button>
+                                    <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-slate-300">
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                    </a>
+                                </div>
+                            </div>
+                            <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="block">
+                                <h3 class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition-colors line-clamp-1" x-text="bm.title"></h3>
+                                <p class="text-xs text-slate-400 mt-1 truncate" x-text="bm.url"></p>
+                            </a>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500">
+                            <span class="truncate max-w-[180px]" x-text="formatDomain(bm.url)"></span>
+                            <template x-if="bm.badge">
+                                <span class="bg-slate-700/50 text-slate-300 px-1.5 py-0.5 rounded" x-text="bm.badge"></span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </section>
+
+        <!-- Category Tabs -->
+        <section class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <!-- Category Tab Buttons -->
+                <nav class="flex space-x-2 overflow-x-auto pb-1" aria-label="Tabs">
+                    <button @click="activeTab = 'all'"
+                            :class="activeTab === 'all' ? 'bg-brand-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
+                            class="px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center space-x-2">
+                        <i class="fa-solid fa-layer-group text-xs"></i>
+                        <span>全部顯示</span>
+                        <span class="bg-slate-900/40 text-xs px-2 py-0.5 rounded-full" x-text="totalBookmarksCount"></span>
+                    </button>
+
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button @click="activeTab = cat.id"
+                                :class="activeTab === cat.id ? 'bg-brand-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
+                                class="px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center space-x-2">
+                            <i :class="cat.icon" class="text-xs"></i>
+                            <span x-text="cat.title"></span>
+                            <span class="bg-slate-900/40 text-xs px-2 py-0.5 rounded-full" x-text="getCategoryCount(cat.id)"></span>
+                        </button>
+                    </template>
+                </nav>
+            </div>
+
+            <!-- Bookmarks Grid -->
+            <div class="space-y-8">
+                <template x-for="cat in filteredCategories" :key="cat.id">
+                    <div class="space-y-3" x-show="cat.bookmarks.length > 0">
+                        <div class="flex items-center space-x-2 text-slate-300 font-semibold text-sm">
+                            <i :class="cat.icon" class="text-brand-500"></i>
+                            <span x-text="cat.title"></span>
+                            <span class="text-xs font-normal text-slate-500" x-text="`(${cat.bookmarks.length})`"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <template x-for="bm in cat.bookmarks" :key="bm.url">
+                                <div class="group relative bg-slate-800/40 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 rounded-xl p-4 transition-all duration-200 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-950/50">
+                                    <div class="space-y-2">
+                                        <div class="flex items-start justify-between">
+                                            <div class="p-2 rounded-lg bg-slate-900/80 group-hover:bg-brand-600/20 text-slate-300 group-hover:text-brand-400 transition-colors">
+                                                <i :class="bm.icon || 'fa-solid fa-link'" class="text-base"></i>
+                                            </div>
+                                            <div class="flex items-center space-x-2">
+                                                <!-- Hotkey Badge on Card -->
+                                                <template x-if="bm.hotkey">
+                                                    <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/50 rounded" title="全域快捷鍵" x-text="bm.hotkey.toUpperCase()"></kbd>
+                                                </template>
+                                                <!-- Delete button for custom bookmarks -->
+                                                <template x-if="cat.id === 'custom' || bm.isCustom">
+                                                    <button @click.stop="deleteCustomBookmark(bm.url)" title="刪除此自訂書籤" class="text-slate-600 hover:text-rose-400 transition-colors">
+                                                        <i class="fa-solid fa-trash-can text-sm"></i>
+                                                    </button>
+                                                </template>
+                                                <!-- Pin Button -->
+                                                <button @click.stop="togglePin(bm.url)" 
+                                                        :title="isPinned(bm.url) ? '取消釘選' : '釘選至最愛'" 
+                                                        :class="isPinned(bm.url) ? 'text-amber-400' : 'text-slate-600 hover:text-amber-400'" 
+                                                        class="transition-colors">
+                                                    <i :class="isPinned(bm.url) ? 'fa-solid fa-star' : 'fa-regular fa-star'" class="text-sm"></i>
+                                                </button>
+                                                <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="text-slate-600 group-hover:text-slate-400 transition-colors">
+                                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                        <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="block">
+                                            <h3 class="text-sm font-medium text-slate-200 group-hover:text-brand-400 transition-colors line-clamp-1" x-text="bm.title"></h3>
+                                            <p class="text-xs text-slate-400 mt-1 truncate" x-text="bm.url"></p>
+                                        </a>
+                                    </div>
+                                    <div class="mt-3 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-500">
+                                        <span class="truncate max-w-[180px]" x-text="formatDomain(bm.url)"></span>
+                                        <template x-if="bm.badge">
+                                            <span class="bg-slate-700/50 text-slate-300 px-1.5 py-0.5 rounded" x-text="bm.badge"></span>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Empty State -->
+                <div x-show="filteredCategories.length === 0" class="text-center py-12 bg-slate-800/20 rounded-2xl border border-dashed border-slate-800">
+                    <i class="fa-solid fa-magnifying-glass text-3xl text-slate-600 mb-3"></i>
+                    <p class="text-slate-400 text-sm">找不到符合關鍵字 「<span x-text="filterKeyword" class="text-slate-200 font-semibold"></span>」 的書籤</p>
+                    <button @click="filterKeyword = ''" class="mt-3 text-xs text-brand-500 hover:text-brand-400 underline">清除搜尋條件</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal for Adding Custom Bookmark -->
+    <div x-show="showAddModal" 
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+         x-cloak>
+        <div @click.away="showAddModal = false" 
+             class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 relative">
+            
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+                <h3 class="text-base font-semibold text-slate-100 flex items-center space-x-2">
+                    <i class="fa-solid fa-bookmark text-brand-400"></i>
+                    <span>新增自訂書籤</span>
+                </h3>
+                <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-200">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form @submit.prevent="addCustomBookmark()" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">書籤標題 <span class="text-rose-400">*</span></label>
+                    <input type="text" x-model="newBookmark.title" required placeholder="例如：台電員工入口網" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">網址 (URL) <span class="text-rose-400">*</span></label>
+                    <input type="url" x-model="newBookmark.url" required placeholder="https://example.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">所屬分類</label>
+                        <select x-model="newBookmark.categoryId" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <template x-for="cat in categories" :key="cat.id">
+                                <option :value="cat.id" x-text="cat.title"></option>
+                            </template>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">自訂標籤 (Badge)</label>
+                        <input type="text" x-model="newBookmark.badge" placeholder="例如：常用/內部" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1">圖示 (Font Awesome Class)</label>
+                    <select x-model="newBookmark.icon" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="fa-solid fa-link">🔗 預設連結 (fa-link)</option>
+                        <option value="fa-solid fa-building">🏢 建築 (fa-building)</option>
+                        <option value="fa-solid fa-database">🗄️ 資料庫 (fa-database)</option>
+                        <option value="fa-solid fa-chart-line">📈 圖表 (fa-chart-line)</option>
+                        <option value="fa-solid fa-folder">📁 資料夾 (fa-folder)</option>
+                        <option value="fa-solid fa-globe">🌐 網站 (fa-globe)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-700">
+                    <button type="button" @click="showAddModal = false" class="px-4 py-2 text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium shadow-md shadow-brand-600/20 transition-colors">確定新增</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="border-t border-slate-800/80 mt-12 py-6 bg-slate-950/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>© Taipower Workstation Portal. 單一可攜式 HTML 書籤網頁。</p>
+            <p>點擊連結與動態查詢均透過新分頁 (<code class="bg-slate-900 px-1 py-0.5 rounded text-slate-400">target="_blank"</code>) 開啟</p>
+        </div>
+    </footer>
+
+    <!-- Global Toast Notification -->
+    <div x-show="toast.show" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-4"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-4"
+         x-cloak
+         class="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2 text-xs font-medium border border-emerald-400/30">
+        <i class="fa-solid fa-circle-check text-sm"></i>
+        <span x-text="toast.message"></span>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        function bookmarkApp() {
+            return {
+                filterKeyword: '',
+                activeTab: 'all',
+                copiedItem: null,
+                pinnedUrls: [],
+                customBookmarks: [],
+                showAddModal: false,
+                showHotkeyGuide: true,
+                newBookmark: {
+                    title: '',
+                    url: '',
+                    categoryId: 'custom',
+                    icon: 'fa-solid fa-link',
+                    badge: ''
+                },
+                toast: {
+                    show: false,
+                    message: ''
+                },
+
+                // 初始化時自動讀取 localStorage
+                init() {
+                    const savedPins = localStorage.getItem('tp_pinned_urls');
+                    if (savedPins) {
+                        try { this.pinnedUrls = JSON.parse(savedPins); } catch(e){}
+                    }
+
+                    const savedCustoms = localStorage.getItem('tp_custom_bookmarks');
+                    if (savedCustoms) {
+                        try { this.customBookmarks = JSON.parse(savedCustoms); } catch(e){}
+                    }
+                },
+
+                // 全域快捷鍵事件監聽器 (當焦點在 Input/Textarea/Select 上時不發動)
+                handleGlobalHotkey(e) {
+                    if (this.showAddModal) return;
+                    const activeEl = document.activeElement;
+                    const isInputting = activeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName) || activeEl.isContentEditable);
+                    if (isInputting) return;
+
+                    const key = e.key.toLowerCase();
+                    const target = this.hotkeyMap[key];
+                    if (target) {
+                        e.preventDefault();
+                        window.open(target.url, '_blank', 'noopener,noreferrer');
+                        this.showToast(`快捷鍵 [${key.toUpperCase()}]：開啟 ${target.title}`);
+                    }
+                },
+
+                // 快捷鍵對應表物件
+                get hotkeyMap() {
+                    const map = {};
+                    this.categories.forEach(cat => {
+                        cat.bookmarks.forEach(bm => {
+                            if (bm.hotkey) {
+                                map[bm.hotkey.toLowerCase()] = bm;
+                            }
+                        });
+                    });
+                    return map;
+                },
+
+                // 常用複製項目設定庫
+                copyItems: [
+                    { label: '北市區統編', value: '03765704' },
+                    { label: '北市區電話', value: '23788111' },
+                    { label: '北市區代號', value: '102' },
+                    { label: '預設區域代碼', value: 'AREA=102' },
+                    { label: '饋自課', value: 'u911622@taipower.com.tw;u160655@taipower.com.tw;u498360@taipower.com.tw;' },
+                    { label: '開會', value: 'u911622@taipower.com.tw;u160655@taipower.com.tw;u498360@taipower.com.tw;u950725@taipower.com.tw;u034506@taipower.com.tw;u419085@taipower.com.tw;u178943@taipower.com.tw;u118137@taipower.com.tw;u274023@taipower.com.tw;' }
+                ],
+
+                // Dynamic Input Values
+                dynamicInputs: {
+                    feederID: '',
+                    tpcID: '',
+                    tfmsName: '',
+                    stockID: ''
+                },
+
+                // 新增自訂書籤
+                addCustomBookmark() {
+                    if (!this.newBookmark.title || !this.newBookmark.url) return;
+
+                    const item = {
+                        title: this.newBookmark.title.trim(),
+                        url: this.newBookmark.url.trim(),
+                        icon: this.newBookmark.icon,
+                        badge: this.newBookmark.badge.trim() || '自訂',
+                        isCustom: true
+                    };
+
+                    this.customBookmarks.push({
+                        ...item,
+                        categoryId: this.newBookmark.categoryId
+                    });
+
+                    localStorage.setItem('tp_custom_bookmarks', JSON.stringify(this.customBookmarks));
+
+                    this.showToast('成功新增自訂書籤！');
+                    this.showAddModal = false;
+
+                    this.newBookmark = {
+                        title: '',
+                        url: '',
+                        categoryId: 'custom',
+                        icon: 'fa-solid fa-link',
+                        badge: ''
+                    };
+                },
+
+                // 刪除自訂書籤
+                deleteCustomBookmark(url) {
+                    if (!confirm('確定要刪除此自訂書籤嗎？')) return;
+
+                    this.customBookmarks = this.customBookmarks.filter(b => b.url !== url);
+                    this.pinnedUrls = this.pinnedUrls.filter(u => u !== url);
+
+                    localStorage.setItem('tp_custom_bookmarks', JSON.stringify(this.customBookmarks));
+                    localStorage.setItem('tp_pinned_urls', JSON.stringify(this.pinnedUrls));
+
+                    this.showToast('已刪除自訂書籤');
+                },
+
+                // 切換釘選狀態與寫入 LocalStorage
+                togglePin(url) {
+                    if (this.pinnedUrls.includes(url)) {
+                        this.pinnedUrls = this.pinnedUrls.filter(u => u !== url);
+                        this.showToast('已取消釘選');
+                    } else {
+                        this.pinnedUrls.push(url);
+                        this.showToast('已新增至釘選最愛');
+                    }
+                    localStorage.setItem('tp_pinned_urls', JSON.stringify(this.pinnedUrls));
+                },
+
+                isPinned(url) {
+                    return this.pinnedUrls.includes(url);
+                },
+
+                // 複製到剪貼簿功能
+                copyToClipboard(text, label) {
+                    if (!text) return;
+                    navigator.clipboard.writeText(text).then(() => {
+                        this.copiedItem = label;
+                        this.showToast(`已複製【${label}】: ${text}`);
+                        setTimeout(() => {
+                            if (this.copiedItem === label) {
+                                this.copiedItem = null;
+                            }
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('複製失敗:', err);
+                    });
+                },
+
+                // 顯示 Toast 提示
+                showToast(msg) {
+                    this.toast.message = msg;
+                    this.toast.show = true;
+                    setTimeout(() => {
+                        this.toast.show = false;
+                    }, 2500);
+                },
+
+                // Dynamic Action Handlers
+                openDynamic(type) {
+                    let url = '';
+                    if (type === 'feeder') {
+                        const val = this.dynamicInputs.feederID.trim().toUpperCase();
+                        if (!val) return alert('請輸入 FeederID');
+                        url = 'http://10.21.67.215/website/ElementaryDiagram?AREA=102&FEEDER=' + encodeURIComponent(val);
+                    } else if (type === 'dsbn') {
+                        const val = this.dynamicInputs.tpcID.trim().toUpperCase();
+                        if (!val) return alert('請輸入 TPCID');
+                        url = 'http://10.201.220.17/geooms102/FeatureQuery/getDsbnCard?tpclid=' + encodeURIComponent(val);
+                    } else if (type === 'tfms') {
+                        const val = this.dynamicInputs.tfmsName.trim();
+                        if (!val) return alert('請輸入名稱');
+                        url = 'http://10.16.17.64/tfms/pops/Tfdetail.aspx?args=102;' + encodeURIComponent(val);
+                    } else if (type === 'stock') {
+                        const val = this.dynamicInputs.stockID.trim();
+                        if (!val) return alert('請輸入股票代號 (StockID)');
+                        url = 'https://norway.twsthr.info/StockHolders.aspx?stock=' + encodeURIComponent(val);
+                    }
+                    
+                    if (url) {
+                        window.open(url, '_blank', 'noopener,noreferrer');
+                    }
+                },
+
+                // 基礎分類與預設書籤資料庫（含快捷鍵 hotkey 設定）
+                rawCategories: [
+                    {
+                        id: 'portal',
+                        title: '公司入口首頁',
+                        icon: 'fa-solid fa-house-laptop',
+                        bookmarks: [
+                            { title: '公司網站', url: 'https://w3.taipower.com.tw/tpc/web/index.aspx', icon: 'fa-solid fa-building', hotkey: 'c' },
+                            { title: '配電處', url: 'http://10.26.0.149/default.htm', icon: 'fa-solid fa-sitemap', hotkey: 'p' },
+                            { title: '北市區處首頁', url: 'http://10.201.220.103/taipei_web/Default.aspx', icon: 'fa-solid fa-location-dot', hotkey: 't' },
+                            { title: '台電教育休閒網(會館)', url: 'https://service.taipower.com.tw/travel/', icon: 'fa-solid fa-umbrella-beach', hotkey: 'r' },
+                            { title: '台電OneDrive', url: 'https://onedrive.live.com/login', icon: 'fa-solid fa-umbrella-beach', hotkey: 'a' }
+                        ]
+                    },
+                    {
+                        id: 'daily',
+                        title: '每日常用',
+                        icon: 'fa-solid fa-star',
+                        bookmarks: [
+                            { title: 'NDCIS系統', url: 'https://intra.ndcis.taipower.com.tw/ndcis/web/Login/Index?ReturnUrl=%2fndcis%2fweb', icon: 'fa-solid fa-key', hotkey: '1' },
+                            { title: 'GeoOMS', url: 'http://10.201.220.17/geooms102/#!/olmaps', icon: 'fa-solid fa-map-location-dot', hotkey: '2' },
+                            { title: '配電饋線系統(劉)', url: 'https://10.201.220.20/FeederSequence/UserDir/view8hide.aspx', icon: 'fa-solid fa-network-wired', hotkey: 'f' },
+                            { title: '配電圖資查詢系統DMQS', url: 'http://10.201.220.17/DMQSWeb/dmqs/dsbnroom-information', icon: 'fa-solid fa-database', hotkey: 'd' }
+                        ]
+                    },
+                    {
+                        id: 'department',
+                        title: '部門使用',
+                        icon: 'fa-solid fa-users-gear',
+                        bookmarks: [
+                            { title: 'KPI系統', url: 'http://10.6.51.42:8080/kpi/views/login.jsp', icon: 'fa-solid fa-chart-line', hotkey: 'k' },
+                            { title: '中華電信MDVPN', url: 'https://member.cht.com.tw/HiReg/checkcookieservlet?version=1.0&siteid=219&curl=https%3A%2F%2Fbms.cht.com.tw%2Fproxy%2Fmbms%2FmbrAuth.jsp&channelurl=&sessionid=&others=dXJsPW1kdnBuX290cC5qc3A%3D&checksum=e606b815a9d308ea62d4f6d50de3b355', icon: 'fa-solid fa-shield-halved', hotkey: 'm' }
+                        ]
+                    },
+                    {
+                        id: 'custom',
+                        title: '自訂書籤',
+                        icon: 'fa-solid fa-folder-plus',
+                        bookmarks: []
+                    },
+                    {
+                        id: 'other',
+                        title: '其他資源',
+                        icon: 'fa-solid fa-globe',
+                        bookmarks: [
+                            { title: '網路學院', url: 'https://elearning.taipower.com.tw', icon: 'fa-solid fa-graduation-cap', hotkey: 'e' },
+                            { title: 'MOPS公開資訊觀測站', url: 'https://mops.twse.com.tw/mops/#/web/home', icon: 'fa-solid fa-chart-pie', hotkey: 'o' },
+                            { title: '台灣證券交易所', url: 'https://www.twse.com.tw/zh/index.html', icon: 'fa-solid fa-landmark', hotkey: 'w' },
+                            { title: '藏鋒選股系統', url: 'https://glaciercapitaltw-tech.github.io/glacier/', icon: 'fa-solid fa-magnifying-glass-dollar', hotkey: 'g' },
+                            { title: '三大法人買賣超金額(TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/bfi82u.html', icon: 'fa-solid fa-coins', hotkey: 's' },
+                            { title: '投信買賣超 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/twt44u.html', icon: 'fa-solid fa-arrow-trend-up' },
+                            { title: '外資買賣超 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/twt38u.html', icon: 'fa-solid fa-money-bill-transfer' },
+                            { title: '三大法人買賣超日報 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/t86.html', icon: 'fa-solid fa-file-invoice-dollar', hotkey: 'l' },
+                            { title: '證券櫃檯買賣中心(TPEx)', url: 'https://www.tpex.org.tw/zh-tw/index.html', icon: 'fa-solid fa-building-columns' },
+                            { title: '投信買賣超 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/domestic-inst/day.html', icon: 'fa-solid fa-chart-column', hotkey: 'x' },
+                            { title: '外資買賣超 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/foreign/day.html', icon: 'fa-solid fa-hand-holding-dollar', hotkey: 'y' },
+                            { title: '三大法人買賣超日報 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/detail/day.html', icon: 'fa-solid fa-newspaper', hotkey: 'z' },
+                            { title: 'Analyzer', url: 'https://grewillchi.github.io/Auto-Feeder-Analyzer/', icon: 'fa-solid fa-newspaper', hotkey: 'n' }
+                        ]
+                    }
+                ],
+
+                // 動態合併預設與自訂書籤
+                get categories() {
+                    return this.rawCategories.map(cat => {
+                        const customItems = this.customBookmarks.filter(b => b.categoryId === cat.id || (cat.id === 'custom' && (!b.categoryId || b.categoryId === 'custom')));
+                        return {
+                            ...cat,
+                            bookmarks: [...cat.bookmarks, ...customItems]
+                        };
+                    });
+                },
+
+                // 計算所有目前處於釘選狀態的書籤物件
+                get pinnedBookmarks() {
+                    const allBMs = [];
+                    this.categories.forEach(cat => {
+                        cat.bookmarks.forEach(bm => {
+                            if (this.isPinned(bm.url) && !allBMs.some(b => b.url === bm.url)) {
+                                allBMs.push(bm);
+                            }
+                        });
+                    });
+                    return allBMs;
+                },
+
+                // Helper to get formatted domain name
+                formatDomain(urlStr) {
+                    try {
+                        const url = new URL(urlStr);
+                        return url.hostname;
+                    } catch (e) {
+                        return urlStr;
+                    }
+                },
+
+                // Calculated total count
+                get totalBookmarksCount() {
+                    return this.categories.reduce((acc, cat) => acc + cat.bookmarks.length, 0);
+                },
+
+                // Get count for single category
+                getCategoryCount(catId) {
+                    const cat = this.categories.find(c => c.id === catId);
+                    return cat ? cat.bookmarks.length : 0;
+                },
+
+                // Computed filtered categories & bookmarks based on search filter & active tab
+                get filteredCategories() {
+                    const kw = this.filterKeyword.trim().toLowerCase();
+                    
+                    return this.categories
+                        .filter(cat => this.activeTab === 'all' || cat.id === this.activeTab)
+                        .map(cat => {
+                            const filteredBMs = cat.bookmarks.filter(bm => {
+                                if (!kw) return true;
+                                return bm.title.toLowerCase().includes(kw) || 
+                                       bm.url.toLowerCase().includes(kw);
+                            });
+                            return { ...cat, bookmarks: filteredBMs };
+                        })
+                        .filter(cat => cat.bookmarks.length > 0);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
