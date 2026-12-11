@@ -1,792 +1,2050 @@
 <!DOCTYPE html>
-<html lang="zh-TW" class="dark">
+<html lang="zh-TW" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>工作站導覽與書籤管理中心</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                            900: '#0c4a6e',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Alpine.js CDN -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        [x-cloak] { display: none !important; }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #1e293b; }
-        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        :root {
+            --bg-body: #0b1120;
+            --bg-header: rgba(15, 23, 42, 0.88);
+            --bg-surface: rgba(30, 41, 59, 0.65);
+            --bg-card: rgba(15, 23, 42, 0.72);
+            --bg-card-hover: #1e293b;
+            --bg-input: #0f172a;
+            --bg-pill: rgba(15, 23, 42, 0.75);
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(148, 163, 184, 0.28);
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --brand: #0ea5e9;
+            --brand-hover: #0284c7;
+            --brand-soft: rgba(14, 165, 233, 0.14);
+            --amber: #f59e0b;
+            --amber-soft: rgba(245, 158, 11, 0.14);
+            --emerald: #10b981;
+            --emerald-soft: rgba(16, 185, 129, 0.14);
+            --indigo: #6366f1;
+            --indigo-soft: rgba(99, 102, 241, 0.14);
+            --rose: #f43f5e;
+            --rose-soft: rgba(244, 63, 94, 0.14);
+            --shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.35);
+            --shadow-lg: 0 12px 30px rgba(2, 6, 23, 0.55);
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        [data-theme="light"] {
+            --bg-body: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.9);
+            --bg-surface: rgba(255, 255, 255, 0.92);
+            --bg-card: #ffffff;
+            --bg-card-hover: #f8fafc;
+            --bg-input: #f8fafc;
+            --bg-pill: #e2e8f0;
+            --border-subtle: rgba(15, 23, 42, 0.1);
+            --border-strong: rgba(15, 23, 42, 0.2);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --brand: #0284c7;
+            --brand-hover: #0369a1;
+            --brand-soft: rgba(2, 132, 199, 0.1);
+            --amber: #d97706;
+            --amber-soft: rgba(217, 119, 6, 0.12);
+            --emerald: #059669;
+            --emerald-soft: rgba(5, 150, 105, 0.12);
+            --indigo: #4f46e5;
+            --indigo-soft: rgba(79, 70, 229, 0.12);
+            --rose: #e11d48;
+            --rose-soft: rgba(225, 29, 72, 0.1);
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.12);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: var(--bg-body);
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            color: inherit;
+        }
+
         kbd {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 5px;
+            background: var(--amber-soft);
+            color: var(--amber);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        .icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        .icon-lg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Header */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: var(--bg-header);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0ea5e9, #0369a1);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand-subtitle {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .offline-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 360px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1 1 240px;
+            max-width: 340px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 8px 64px 8px 34px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .search-input:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px var(--brand-soft);
+        }
+
+        .search-shortcut-hint {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 11px;
+            color: var(--text-muted);
+            pointer-events: none;
+            border: 1px solid var(--border-subtle);
+            border-radius: 4px;
+            padding: 0 5px;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-clear.visible {
+            display: flex;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.12s;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--brand);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-hover);
+        }
+
+        .btn-ghost {
+            background: var(--bg-card);
+            border-color: var(--border-strong);
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            color: var(--text-primary);
+            border-color: var(--brand);
+        }
+
+        .btn-danger {
+            background: var(--rose);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-icon {
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+        }
+
+        /* Main Sections */
+        .main-content {
+            padding: 24px 0 48px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .panel-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .panel-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .link-btn {
+            background: transparent;
+            border: none;
+            color: var(--brand);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        .link-btn:hover {
+            background: var(--brand-soft);
+        }
+
+        /* Hotkey Guide Grid */
+        .hotkey-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 8px;
+        }
+
+        .hotkey-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 7px 10px;
+            cursor: pointer;
+            transition: border-color 0.15s, background 0.15s;
+            text-align: left;
+            width: 100%;
+        }
+
+        .hotkey-chip:hover {
+            border-color: var(--amber);
+            background: var(--bg-card-hover);
+        }
+
+        .hotkey-chip-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Quick Copy Grid */
+        .copy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 10px;
+        }
+
+        .copy-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .copy-card:hover {
+            border-color: var(--brand);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .copy-card.copied {
+            border-color: var(--emerald);
+            background: var(--emerald-soft);
+        }
+
+        .copy-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .copy-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .copy-value {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .copy-delete-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 4px;
+            display: inline-flex;
+        }
+
+        .copy-delete-btn:hover {
+            color: var(--rose);
+        }
+
+        /* Dynamic Query Grid */
+        .dynamic-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .dynamic-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .dynamic-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .dynamic-label {
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .param-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+        }
+
+        .dynamic-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dynamic-input {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .dynamic-input:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 2px var(--brand-soft);
+        }
+
+        /* Tabs */
+        .tabs-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 13px;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: var(--brand);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+        }
+
+        .tab-count {
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-btn:not(.active) .tab-count {
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+        }
+
+        /* Bookmark Grid */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0 0 12px;
+            color: var(--text-primary);
+        }
+
+        .section-count {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .bookmark-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .bm-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 12px;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .bm-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--brand);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bm-card.pinned {
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        .bm-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .bm-icon-box {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--brand-soft);
+            color: var(--brand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .bm-card.pinned .bm-icon-box {
+            background: var(--amber-soft);
+            color: var(--amber);
+        }
+
+        .bm-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .bm-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .bm-action-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-pill);
+        }
+
+        .bm-action-btn.pin-active {
+            color: var(--amber);
+        }
+
+        .bm-action-btn.delete-btn:hover {
+            color: var(--rose);
+        }
+
+        .bm-link {
+            display: block;
+            margin-top: 8px;
+        }
+
+        .bm-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bm-card:hover .bm-title {
+            color: var(--brand);
+        }
+
+        .bm-url {
+            margin: 3px 0 0;
+            font-size: 11px;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bm-footer {
+            padding-top: 10px;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .bm-domain {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bm-badge {
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: var(--bg-pill);
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .bm-badge.intranet {
+            background: var(--indigo-soft);
+            color: var(--indigo);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-lg);
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: var(--bg-card);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 460px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 2px var(--brand-soft);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-top: 14px;
+            margin-top: 14px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 80;
+            background: #059669;
+            color: #ffffff;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: opacity 0.2s, transform 0.2s;
+        }
+
+        .toast.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.warn {
+            background: #d97706;
+        }
+
+        .toast.error {
+            background: #e11d48;
+        }
+
+        /* Footer */
+        .app-footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 18px 0;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .btn-label-desktop {
+                display: none;
+            }
         }
     </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased selection:bg-brand-500 selection:text-white"
-      x-data="bookmarkApp()"
-      @keydown.window="handleGlobalHotkey($event)">
-
-    <!-- Header Section -->
-    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <!-- Logo & Title -->
-                <div class="flex items-center space-x-3">
-                    <div class="p-2.5 bg-brand-600 rounded-xl shadow-lg shadow-brand-500/20 text-white">
-                        <i class="fa-solid fa-bolt text-xl"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-                            工作站導覽中心
-                        </h1>
-                        <p class="text-xs text-slate-400">電力系統與常用資源一站式入口 (支援全域快捷鍵)</p>
-                    </div>
+<body>
+    <header class="app-header">
+        <div class="container header-inner">
+            <div class="brand-wrap">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
                 </div>
+                <div>
+                    <h1 class="brand-title">工作站導覽中心</h1>
+                    <p class="brand-subtitle">
+                        <span>常用網頁與參數查詢一站式入口</span>
+                        <span class="offline-pill" title="無任何外部 CDN 依賴，可單檔離線執行">離線單檔版</span>
+                    </p>
+                </div>
+            </div>
 
-                <!-- Global Filter Input & Add Button -->
-                <div class="flex items-center space-x-3 w-full md:w-auto">
-                    <div class="relative flex-1 md:w-80">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" 
-                               x-model="filterKeyword" 
-                               placeholder="快速搜尋書籤 (名稱、網址)..." 
-                               class="w-full bg-slate-800/90 border border-slate-700 rounded-lg pl-9 pr-8 py-2 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all">
-                        <button x-show="filterKeyword" 
-                                @click="filterKeyword = ''" 
-                                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
-                            <i class="fa-solid fa-xmark text-sm"></i>
-                        </button>
-                    </div>
-
-                    <!-- Add Bookmark Button -->
-                    <button @click="showAddModal = true" 
-                            class="bg-brand-600 hover:bg-brand-500 text-white px-3.5 py-2 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center space-x-1.5 shadow-md shadow-brand-600/20">
-                        <i class="fa-solid fa-plus text-xs"></i>
-                        <span class="hidden sm:inline">新增書籤</span>
+            <div class="header-actions">
+                <div class="search-box">
+                    <span class="search-icon" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+                    </span>
+                    <input id="searchInput" type="text" class="search-input" placeholder="搜尋書籤 (名稱、網址、標籤)..." autocomplete="off">
+                    <span id="searchShortcutHint" class="search-shortcut-hint">/</span>
+                    <button id="clearSearchBtn" type="button" class="search-clear" title="清除搜尋">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                     </button>
                 </div>
+
+                <button id="toggleThemeBtn" type="button" class="btn btn-ghost btn-icon" title="切換深淺色主題">
+                    <svg id="themeIcon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg>
+                </button>
+
+                <button id="openBackupModalBtn" type="button" class="btn btn-ghost" title="匯出 / 匯入設定備份">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span class="btn-label-desktop">備份</span>
+                </button>
+
+                <button id="openAddModalBtn" type="button" class="btn btn-primary">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                    <span class="btn-label-desktop">新增書籤</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
-
-        <!-- Keyboard Shortcut Guide Section (快捷鍵總表導引) -->
-        <section class="bg-slate-800/60 border border-slate-700/60 rounded-2xl p-4 shadow-lg backdrop-blur-sm space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-700/50 pb-2.5">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-keyboard text-amber-400"></i>
-                    <h2 class="text-sm font-semibold text-slate-200">全域快捷鍵快速指南 (直接按鍵即可直接開啟)</h2>
+    <main class="container main-content">
+        <!-- Hotkey Guide -->
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
+                    <span style="color: var(--amber);" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="M6 8h.001"></path><path d="M10 8h.001"></path><path d="M14 8h.001"></path><path d="M18 8h.001"></path><path d="M8 12h.001"></path><path d="M12 12h.001"></path><path d="M16 12h.001"></path><path d="M7 16h10"></path></svg>
+                    </span>
+                    <h2 class="panel-title">全域快捷鍵指南（未聚焦輸入框時直接按鍵開啟，支援 / 搜尋）</h2>
                 </div>
-                <button @click="showHotkeyGuide = !showHotkeyGuide" class="text-xs text-brand-400 hover:text-brand-300 transition-colors">
-                    <span x-text="showHotkeyGuide ? '收合指南' : '展開指南'"></span>
-                    <i :class="showHotkeyGuide ? 'fa-chevron-up' : 'fa-chevron-down'" class="fa-solid text-[10px] ml-1"></i>
-                </button>
+                <div class="panel-meta">
+                    <button id="toggleHotkeysEnabledBtn" type="button" class="link-btn">快捷鍵：啟用中</button>
+                    <button id="toggleHotkeyGuideBtn" type="button" class="link-btn">收合指南</button>
+                </div>
             </div>
-
-            <!-- Hotkey List Grid -->
-            <div x-show="showHotkeyGuide" x-transition class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 pt-1">
-                <template x-for="(bm, key) in hotkeyMap" :key="key">
-                    <div class="flex items-center justify-between bg-slate-900/80 border border-slate-700/60 rounded-lg px-2.5 py-1.5">
-                        <span class="text-xs text-slate-300 truncate mr-1" x-text="bm.title"></span>
-                        <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-amber-300 bg-amber-950/60 border border-amber-500/40 rounded shadow-sm" x-text="key.toUpperCase()"></kbd>
-                    </div>
-                </template>
-            </div>
+            <div id="hotkeyGrid" class="hotkey-grid"></div>
         </section>
 
-        <!-- Copy-to-Clipboard Toolbox (常用資料一鍵複製) -->
-        <section class="bg-slate-800/40 border border-slate-700/50 rounded-2xl p-4 shadow-lg backdrop-blur-sm space-y-3">
-            <div class="flex items-center justify-between border-b border-slate-700/50 pb-2.5">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-copy text-brand-400"></i>
-                    <h2 class="text-sm font-semibold text-slate-200">常用資料一鍵複製</h2>
+        <!-- Quick Copy -->
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
+                    <span style="color: var(--brand);" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>
+                    </span>
+                    <h2 class="panel-title">常用資料一鍵複製</h2>
                 </div>
-                <span class="text-[11px] text-slate-400">點擊卡片即可快速複製文字至剪貼簿</span>
+                <div class="panel-meta">
+                    <span>點擊卡片即可複製至剪貼簿</span>
+                    <button id="openAddCopyModalBtn" type="button" class="link-btn">+ 新增項目</button>
+                </div>
             </div>
-
-            <!-- Quick Copy Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-                <template x-for="item in copyItems" :key="item.label">
-                    <button @click="copyToClipboard(item.value, item.label)" 
-                            class="group relative bg-slate-900/60 hover:bg-slate-800 border border-slate-700/60 hover:border-brand-500/50 rounded-xl p-2.5 text-left transition-all flex flex-col justify-between space-y-1 hover:shadow-md">
-                        <div class="flex items-center justify-between w-full">
-                            <span class="text-[11px] font-medium text-slate-400 group-hover:text-brand-400 transition-colors truncate" x-text="item.label"></span>
-                            <i :class="copiedItem === item.label ? 'fa-solid fa-check text-emerald-400' : 'fa-regular fa-copy text-slate-500 group-hover:text-slate-300'" class="text-xs transition-colors"></i>
-                        </div>
-                        <div class="text-xs font-mono font-semibold text-slate-200 truncate w-full" x-text="item.value"></div>
-                    </button>
-                </template>
-            </div>
+            <div id="copyGrid" class="copy-grid"></div>
         </section>
 
-        <!-- Dynamic Query Section (特定帶輸入框網站) -->
-        <section class="bg-slate-800/50 border border-slate-700/60 rounded-2xl p-5 shadow-xl backdrop-blur-sm space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-700/60 pb-3">
-                <div class="flex items-center space-x-2">
-                    <i class="fa-solid fa-sliders text-brand-500"></i>
-                    <h2 class="text-base font-semibold text-slate-200">特定系統與資源參數快速查詢</h2>
+        <!-- Dynamic Query Tools -->
+        <section class="panel">
+            <div class="panel-header">
+                <div class="panel-title-wrap">
+                    <span style="color: var(--brand);" aria-hidden="true">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="21" y2="21"></line><line x1="4" x2="20" y1="14" y2="14"></line><line x1="4" x2="20" y1="7" y2="7"></line><circle cx="9" cy="7" r="2"></circle><circle cx="15" cy="14" r="2"></circle><circle cx="10" cy="21" r="2"></circle></svg>
+                    </span>
+                    <h2 class="panel-title">特定系統參數快速查詢</h2>
                 </div>
-                <span class="text-xs text-slate-400">輸入變數後按 Enter 或點擊查詢（新分頁開啟）</span>
+                <span class="panel-meta">輸入參數後按 Enter 或點擊查詢（新分頁安全開啟）</span>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- 配電饋線單線圖 (FeederID) -->
-                <div class="bg-slate-900/60 border border-slate-700/80 rounded-xl p-3.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-diagram-project text-brand-400"></i>
-                            配電饋線單線圖
-                        </label>
-                        <span class="text-[10px] bg-brand-900/60 text-brand-300 px-1.5 py-0.5 rounded border border-brand-700/50">FeederID</span>
+            <div class="dynamic-grid">
+                <div class="dynamic-card">
+                    <div class="dynamic-head">
+                        <label for="inputFeeder" class="dynamic-label" style="color: var(--brand);">配電饋線單線圖</label>
+                        <span class="param-badge" style="background: var(--brand-soft); color: var(--brand);">FeederID</span>
                     </div>
-                    <div class="flex gap-2">
-                        <input type="text" 
-                               x-model="dynamicInputs.feederID" 
-                               @keyup.enter="openDynamic('feeder')"
-                               placeholder="例如: ZK58 / ZC56" 
-                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <button @click="openDynamic('feeder')" class="bg-brand-600 hover:bg-brand-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
-                            <span>查詢</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                        </button>
+                    <div class="dynamic-form">
+                        <input id="inputFeeder" type="text" class="dynamic-input" placeholder="例如: ZK58 / ZC56">
+                        <button type="button" class="btn btn-primary" data-dynamic="feeder">查詢</button>
                     </div>
                 </div>
 
-                <!-- 配電室卡DSBN (TPCID) -->
-                <div class="bg-slate-900/60 border border-slate-700/80 rounded-xl p-3.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-id-card text-emerald-400"></i>
-                            配電室卡 DSBN
-                        </label>
-                        <span class="text-[10px] bg-emerald-900/60 text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-700/50">TPCID</span>
+                <div class="dynamic-card">
+                    <div class="dynamic-head">
+                        <label for="inputDsbn" class="dynamic-label" style="color: var(--emerald);">配電室卡 DSBN</label>
+                        <span class="param-badge" style="background: var(--emerald-soft); color: var(--emerald);">TPCID</span>
                     </div>
-                    <div class="flex gap-2">
-                        <input type="text" 
-                               x-model="dynamicInputs.tpcID" 
-                               @keyup.enter="openDynamic('dsbn')"
-                               placeholder="請輸入 TPCID" 
-                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <button @click="openDynamic('dsbn')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
-                            <span>查詢</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                        </button>
+                    <div class="dynamic-form">
+                        <input id="inputDsbn" type="text" class="dynamic-input" placeholder="請輸入 TPCID">
+                        <button type="button" class="btn btn-primary" style="background: var(--emerald);" data-dynamic="dsbn">查詢</button>
                     </div>
                 </div>
 
-                <!-- 變壓器TFMS (name) -->
-                <div class="bg-slate-900/60 border border-slate-700/80 rounded-xl p-3.5 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-bolt-lightning text-amber-400"></i>
-                            變壓器 TFMS
-                        </label>
-                        <span class="text-[10px] bg-amber-900/60 text-amber-300 px-1.5 py-0.5 rounded border border-amber-700/50">name</span>
+                <div class="dynamic-card">
+                    <div class="dynamic-head">
+                        <label for="inputTfms" class="dynamic-label" style="color: var(--amber);">變壓器 TFMS</label>
+                        <span class="param-badge" style="background: var(--amber-soft); color: var(--amber);">name</span>
                     </div>
-                    <div class="flex gap-2">
-                        <input type="text" 
-                               x-model="dynamicInputs.tfmsName" 
-                               @keyup.enter="openDynamic('tfms')"
-                               placeholder="請輸入名稱" 
-                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        <button @click="openDynamic('tfms')" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
-                            <span>查詢</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                        </button>
+                    <div class="dynamic-form">
+                        <input id="inputTfms" type="text" class="dynamic-input" placeholder="請輸入名稱">
+                        <button type="button" class="btn btn-primary" style="background: var(--amber);" data-dynamic="tfms">查詢</button>
                     </div>
                 </div>
 
-                <!-- 神秘金屬-股東持股查詢 (StockID) -->
-                <div class="bg-slate-900/60 border border-indigo-500/40 rounded-xl p-3.5 space-y-2 shadow-sm shadow-indigo-500/10">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                            <i class="fa-solid fa-users-viewfinder text-indigo-400"></i>
-                            神秘金屬-股東持股
-                        </label>
-                        <span class="text-[10px] bg-indigo-900/60 text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-700/50">StockID</span>
+                <div class="dynamic-card">
+                    <div class="dynamic-head">
+                        <label for="inputStock" class="dynamic-label" style="color: var(--indigo);">神秘金屬-股東持股</label>
+                        <span class="param-badge" style="background: var(--indigo-soft); color: var(--indigo);">StockID</span>
                     </div>
-                    <div class="flex gap-2">
-                        <input type="text" 
-                               x-model="dynamicInputs.stockID" 
-                               @keyup.enter="openDynamic('stock')"
-                               placeholder="例如: 2330" 
-                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        <button @click="openDynamic('stock')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-colors shrink-0 flex items-center gap-1">
-                            <span>查詢</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                        </button>
+                    <div class="dynamic-form">
+                        <input id="inputStock" type="text" class="dynamic-input" placeholder="例如: 2330">
+                        <button type="button" class="btn btn-primary" style="background: var(--indigo);" data-dynamic="stock">查詢</button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Pinned Bookmarks Section (釘選最愛專區) -->
-        <section x-show="pinnedBookmarks.length > 0" class="space-y-3">
-            <div class="flex items-center space-x-2 text-slate-200 font-semibold text-sm border-b border-slate-800 pb-2">
-                <i class="fa-solid fa-thumbtack text-amber-400"></i>
+        <!-- Pinned Section -->
+        <section id="pinnedSection" class="hidden">
+            <h2 class="section-heading">
+                <span style="color: var(--amber);" aria-hidden="true">★</span>
                 <span>我的釘選最愛</span>
-                <span class="text-xs font-normal text-slate-500" x-text="`(${pinnedBookmarks.length})`"></span>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                <template x-for="bm in pinnedBookmarks" :key="'pinned-' + bm.url">
-                    <div class="group relative bg-slate-800/60 hover:bg-slate-800 border border-amber-500/30 hover:border-amber-500/60 rounded-xl p-4 transition-all duration-200 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/5">
-                        <div class="space-y-2">
-                            <div class="flex items-start justify-between">
-                                <div class="p-2 rounded-lg bg-slate-900/80 group-hover:bg-amber-500/20 text-amber-400 transition-colors">
-                                    <i :class="bm.icon || 'fa-solid fa-link'" class="text-base"></i>
-                                </div>
-                                <div class="flex items-center space-x-2">
-                                    <!-- Hotkey Badge on Card -->
-                                    <template x-if="bm.hotkey">
-                                        <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/50 rounded" title="全域快捷鍵" x-text="bm.hotkey.toUpperCase()"></kbd>
-                                    </template>
-                                    <button @click.stop="togglePin(bm.url)" title="取消釘選" class="text-amber-400 hover:text-slate-400 transition-colors">
-                                        <i class="fa-solid fa-star text-sm"></i>
-                                    </button>
-                                    <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="text-slate-500 hover:text-slate-300">
-                                        <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                                    </a>
-                                </div>
-                            </div>
-                            <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="block">
-                                <h3 class="text-sm font-medium text-slate-100 group-hover:text-amber-300 transition-colors line-clamp-1" x-text="bm.title"></h3>
-                                <p class="text-xs text-slate-400 mt-1 truncate" x-text="bm.url"></p>
-                            </a>
-                        </div>
-                        <div class="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] text-slate-500">
-                            <span class="truncate max-w-[180px]" x-text="formatDomain(bm.url)"></span>
-                            <template x-if="bm.badge">
-                                <span class="bg-slate-700/50 text-slate-300 px-1.5 py-0.5 rounded" x-text="bm.badge"></span>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-            </div>
+                <span id="pinnedCount" class="section-count">(0)</span>
+            </h2>
+            <div id="pinnedGrid" class="bookmark-grid"></div>
         </section>
 
-        <!-- Category Tabs -->
-        <section class="space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-                <!-- Category Tab Buttons -->
-                <nav class="flex space-x-2 overflow-x-auto pb-1" aria-label="Tabs">
-                    <button @click="activeTab = 'all'"
-                            :class="activeTab === 'all' ? 'bg-brand-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
-                            class="px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center space-x-2">
-                        <i class="fa-solid fa-layer-group text-xs"></i>
-                        <span>全部顯示</span>
-                        <span class="bg-slate-900/40 text-xs px-2 py-0.5 rounded-full" x-text="totalBookmarksCount"></span>
-                    </button>
-
-                    <template x-for="cat in categories" :key="cat.id">
-                        <button @click="activeTab = cat.id"
-                                :class="activeTab === cat.id ? 'bg-brand-600 text-white shadow-md' : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'"
-                                class="px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap flex items-center space-x-2">
-                            <i :class="cat.icon" class="text-xs"></i>
-                            <span x-text="cat.title"></span>
-                            <span class="bg-slate-900/40 text-xs px-2 py-0.5 rounded-full" x-text="getCategoryCount(cat.id)"></span>
-                        </button>
-                    </template>
-                </nav>
-            </div>
-
-            <!-- Bookmarks Grid -->
-            <div class="space-y-8">
-                <template x-for="cat in filteredCategories" :key="cat.id">
-                    <div class="space-y-3" x-show="cat.bookmarks.length > 0">
-                        <div class="flex items-center space-x-2 text-slate-300 font-semibold text-sm">
-                            <i :class="cat.icon" class="text-brand-500"></i>
-                            <span x-text="cat.title"></span>
-                            <span class="text-xs font-normal text-slate-500" x-text="`(${cat.bookmarks.length})`"></span>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            <template x-for="bm in cat.bookmarks" :key="bm.url">
-                                <div class="group relative bg-slate-800/40 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 rounded-xl p-4 transition-all duration-200 flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-950/50">
-                                    <div class="space-y-2">
-                                        <div class="flex items-start justify-between">
-                                            <div class="p-2 rounded-lg bg-slate-900/80 group-hover:bg-brand-600/20 text-slate-300 group-hover:text-brand-400 transition-colors">
-                                                <i :class="bm.icon || 'fa-solid fa-link'" class="text-base"></i>
-                                            </div>
-                                            <div class="flex items-center space-x-2">
-                                                <!-- Hotkey Badge on Card -->
-                                                <template x-if="bm.hotkey">
-                                                    <kbd class="px-1.5 py-0.5 text-[10px] font-bold text-amber-300 bg-amber-950/80 border border-amber-500/50 rounded" title="全域快捷鍵" x-text="bm.hotkey.toUpperCase()"></kbd>
-                                                </template>
-                                                <!-- Delete button for custom bookmarks -->
-                                                <template x-if="cat.id === 'custom' || bm.isCustom">
-                                                    <button @click.stop="deleteCustomBookmark(bm.url)" title="刪除此自訂書籤" class="text-slate-600 hover:text-rose-400 transition-colors">
-                                                        <i class="fa-solid fa-trash-can text-sm"></i>
-                                                    </button>
-                                                </template>
-                                                <!-- Pin Button -->
-                                                <button @click.stop="togglePin(bm.url)" 
-                                                        :title="isPinned(bm.url) ? '取消釘選' : '釘選至最愛'" 
-                                                        :class="isPinned(bm.url) ? 'text-amber-400' : 'text-slate-600 hover:text-amber-400'" 
-                                                        class="transition-colors">
-                                                    <i :class="isPinned(bm.url) ? 'fa-solid fa-star' : 'fa-regular fa-star'" class="text-sm"></i>
-                                                </button>
-                                                <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="text-slate-600 group-hover:text-slate-400 transition-colors">
-                                                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                                                </a>
-                                            </div>
-                                        </div>
-                                        <a :href="bm.url" target="_blank" rel="noopener noreferrer" class="block">
-                                            <h3 class="text-sm font-medium text-slate-200 group-hover:text-brand-400 transition-colors line-clamp-1" x-text="bm.title"></h3>
-                                            <p class="text-xs text-slate-400 mt-1 truncate" x-text="bm.url"></p>
-                                        </a>
-                                    </div>
-                                    <div class="mt-3 pt-2 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-500">
-                                        <span class="truncate max-w-[180px]" x-text="formatDomain(bm.url)"></span>
-                                        <template x-if="bm.badge">
-                                            <span class="bg-slate-700/50 text-slate-300 px-1.5 py-0.5 rounded" x-text="bm.badge"></span>
-                                        </template>
-                                    </div>
-                                </div>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-
-                <!-- Empty State -->
-                <div x-show="filteredCategories.length === 0" class="text-center py-12 bg-slate-800/20 rounded-2xl border border-dashed border-slate-800">
-                    <i class="fa-solid fa-magnifying-glass text-3xl text-slate-600 mb-3"></i>
-                    <p class="text-slate-400 text-sm">找不到符合關鍵字 「<span x-text="filterKeyword" class="text-slate-200 font-semibold"></span>」 的書籤</p>
-                    <button @click="filterKeyword = ''" class="mt-3 text-xs text-brand-500 hover:text-brand-400 underline">清除搜尋條件</button>
-                </div>
-            </div>
+        <!-- Category Tabs & Bookmarks -->
+        <section>
+            <nav id="tabsBar" class="tabs-bar" aria-label="書籤分類"></nav>
+            <div id="bookmarksContainer" style="margin-top: 18px; display: flex; flex-direction: column; gap: 26px;"></div>
         </section>
     </main>
 
-    <!-- Modal for Adding Custom Bookmark -->
-    <div x-show="showAddModal" 
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
-         x-cloak>
-        <div @click.away="showAddModal = false" 
-             class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 relative">
-            
-            <div class="flex items-center justify-between border-b border-slate-700 pb-3">
-                <h3 class="text-base font-semibold text-slate-100 flex items-center space-x-2">
-                    <i class="fa-solid fa-bookmark text-brand-400"></i>
-                    <span>新增自訂書籤</span>
-                </h3>
-                <button @click="showAddModal = false" class="text-slate-400 hover:text-slate-200">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+    <footer class="app-footer">
+        <div class="container footer-inner">
+            <span>工作站導覽與書籤管理中心 · 純前端零外部依賴單檔版（GitHub Pages / 離線可用）</span>
+            <span>所有外部連結皆以 <code>noopener, noreferrer</code> 安全分頁開啟，自訂資料儲存於瀏覽器本機</span>
+        </div>
+    </footer>
+
+    <!-- Add / Edit Bookmark Modal -->
+    <div id="bookmarkModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookmarkModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="bookmarkModalTitle" class="modal-title">新增自訂書籤</h3>
+                <button type="button" class="bm-action-btn" data-close-modal="bookmarkModal" aria-label="關閉">✕</button>
             </div>
-
-            <form @submit.prevent="addCustomBookmark()" class="space-y-4">
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">書籤標題 <span class="text-rose-400">*</span></label>
-                    <input type="text" x-model="newBookmark.title" required placeholder="例如：台電員工入口網" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <form id="bookmarkForm">
+                <input id="bmEditIndex" type="hidden" value="-1">
+                <div class="form-group">
+                    <label for="bmTitle" class="form-label">書籤標題 *</label>
+                    <input id="bmTitle" type="text" class="form-control" required placeholder="例如：常用工具平台">
                 </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">網址 (URL) <span class="text-rose-400">*</span></label>
-                    <input type="url" x-model="newBookmark.url" required placeholder="https://example.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <div class="form-group">
+                    <label for="bmUrl" class="form-label">網址 (僅限 http:// 或 https://) *</label>
+                    <input id="bmUrl" type="url" class="form-control" required placeholder="https://example.com">
                 </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">所屬分類</label>
-                        <select x-model="newBookmark.categoryId" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <template x-for="cat in categories" :key="cat.id">
-                                <option :value="cat.id" x-text="cat.title"></option>
-                            </template>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bmCategory" class="form-label">所屬分類</label>
+                        <select id="bmCategory" class="form-control"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bmBadge" class="form-label">標籤 (Badge)</label>
+                        <input id="bmBadge" type="text" class="form-control" placeholder="例如：常用">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bmIcon" class="form-label">圖示類型</label>
+                        <select id="bmIcon" class="form-control">
+                            <option value="link">🔗 預設連結</option>
+                            <option value="building">🏢 入口網站</option>
+                            <option value="database">🗄️ 系統資料</option>
+                            <option value="chart">📈 圖表分析</option>
+                            <option value="map">🗺️ 地圖圖資</option>
+                            <option value="shield">🛡️ 資安連線</option>
+                            <option value="cloud">☁️ 雲端空間</option>
+                            <option value="globe">🌐 外部資源</option>
                         </select>
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">自訂標籤 (Badge)</label>
-                        <input type="text" x-model="newBookmark.badge" placeholder="例如：常用/內部" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <div class="form-group">
+                        <label for="bmHotkey" class="form-label">自訂快捷鍵 (單一英數字)</label>
+                        <input id="bmHotkey" type="text" class="form-control" maxlength="1" placeholder="選填，例如: q">
                     </div>
                 </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">圖示 (Font Awesome Class)</label>
-                    <select x-model="newBookmark.icon" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        <option value="fa-solid fa-link">🔗 預設連結 (fa-link)</option>
-                        <option value="fa-solid fa-building">🏢 建築 (fa-building)</option>
-                        <option value="fa-solid fa-database">🗄️ 資料庫 (fa-database)</option>
-                        <option value="fa-solid fa-chart-line">📈 圖表 (fa-chart-line)</option>
-                        <option value="fa-solid fa-folder">📁 資料夾 (fa-folder)</option>
-                        <option value="fa-solid fa-globe">🌐 網站 (fa-globe)</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-700">
-                    <button type="button" @click="showAddModal = false" class="px-4 py-2 text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors">取消</button>
-                    <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-lg text-xs font-medium shadow-md shadow-brand-600/20 transition-colors">確定新增</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close-modal="bookmarkModal">取消</button>
+                    <button type="submit" class="btn btn-primary">儲存書籤</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Footer Section -->
-    <footer class="border-t border-slate-800/80 mt-12 py-6 bg-slate-950/40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
-            <p>© Taipower Workstation Portal. 單一可攜式 HTML 書籤網頁。</p>
-            <p>點擊連結與動態查詢均透過新分頁 (<code class="bg-slate-900 px-1 py-0.5 rounded text-slate-400">target="_blank"</code>) 開啟</p>
+    <!-- Add Quick Copy Modal -->
+    <div id="copyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="copyModalTitle" class="modal-title">新增一鍵複製項目</h3>
+                <button type="button" class="bm-action-btn" data-close-modal="copyModal" aria-label="關閉">✕</button>
+            </div>
+            <form id="copyForm">
+                <div class="form-group">
+                    <label for="copyLabelInput" class="form-label">顯示名稱 *</label>
+                    <input id="copyLabelInput" type="text" class="form-control" required placeholder="例如：常用信箱">
+                </div>
+                <div class="form-group">
+                    <label for="copyValueInput" class="form-label">複製內容 *</label>
+                    <input id="copyValueInput" type="text" class="form-control" required placeholder="輸入點擊後要複製的文字">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" data-close-modal="copyModal">取消</button>
+                    <button type="submit" class="btn btn-primary">新增項目</button>
+                </div>
+            </form>
         </div>
-    </footer>
-
-    <!-- Global Toast Notification -->
-    <div x-show="toast.show" 
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 translate-y-4"
-         x-transition:enter-end="opacity-100 translate-y-0"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100 translate-y-0"
-         x-transition:leave-end="opacity-0 translate-y-4"
-         x-cloak
-         class="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-4 py-2.5 rounded-xl shadow-2xl flex items-center space-x-2 text-xs font-medium border border-emerald-400/30">
-        <i class="fa-solid fa-circle-check text-sm"></i>
-        <span x-text="toast.message"></span>
     </div>
 
-    <!-- Application Script -->
+    <!-- Confirm Delete Modal -->
+    <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+        <div class="modal-dialog" style="max-width: 380px;">
+            <div class="modal-header">
+                <h3 id="confirmModalTitle" class="modal-title">確認刪除</h3>
+                <button type="button" class="bm-action-btn" data-close-modal="confirmModal" aria-label="關閉">✕</button>
+            </div>
+            <p id="confirmMessage" style="margin: 0; font-size: 13px; color: var(--text-secondary);">確定要刪除此項目嗎？</p>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close-modal="confirmModal">取消</button>
+                <button id="confirmActionBtn" type="button" class="btn btn-danger">確定刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup Export / Import Modal -->
+    <div id="backupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="backupModalTitle" class="modal-title">本機設定備份與還原</h3>
+                <button type="button" class="bm-action-btn" data-close-modal="backupModal" aria-label="關閉">✕</button>
+            </div>
+            <p style="margin: 0 0 14px; font-size: 13px; color: var(--text-secondary);">
+                可將自訂書籤、釘選項目與一鍵複製清單匯出為 JSON 檔案，方便跨裝置同步或備份。匯入時會自動驗證網址安全性。
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button id="exportJsonBtn" type="button" class="btn btn-primary">匯出 JSON 備份</button>
+                <label for="importJsonInput" class="btn btn-ghost" style="cursor: pointer;">匯入 JSON 備份</label>
+                <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-close-modal="backupModal">關閉</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+        <span id="toastText"></span>
+    </div>
+
     <script>
-        function bookmarkApp() {
-            return {
+        (function () {
+            'use strict';
+
+            const STORAGE_KEYS = {
+                PINS: 'tp_pinned_urls',
+                CUSTOM_BM: 'tp_custom_bookmarks',
+                CUSTOM_COPY: 'tp_custom_copy_items',
+                THEME: 'tp_portal_theme',
+                HOTKEYS: 'tp_hotkeys_enabled',
+                GUIDE: 'tp_hotkey_guide_open'
+            };
+
+            const BASE_CATEGORIES = [
+                {
+                    id: 'portal',
+                    title: '公司入口首頁',
+                    icon: 'building',
+                    bookmarks: [
+                        { title: '公司網站', url: 'https://w3.taipower.com.tw/tpc/web/index.aspx', icon: 'building', hotkey: 'c' },
+                        { title: '配電處', url: 'http://10.26.0.149/default.htm', icon: 'network', hotkey: 'p' },
+                        { title: '北市區處首頁', url: 'http://10.201.220.103/taipei_web/Default.aspx', icon: 'map', hotkey: 't' },
+                        { title: '台電教育休閒網(會館)', url: 'https://service.taipower.com.tw/travel/', icon: 'globe', hotkey: 'r' },
+                        { title: '台電OneDrive', url: 'https://onedrive.live.com/login', icon: 'cloud', hotkey: 'a' }
+                    ]
+                },
+                {
+                    id: 'daily',
+                    title: '每日常用',
+                    icon: 'star',
+                    bookmarks: [
+                        { title: 'NDCIS系統', url: 'https://intra.ndcis.taipower.com.tw/ndcis/web/Login/Index?ReturnUrl=%2fndcis%2fweb', icon: 'shield', hotkey: '1' },
+                        { title: 'GeoOMS', url: 'http://10.201.220.17/geooms102/#!/olmaps', icon: 'map', hotkey: '2' },
+                        { title: '配電饋線系統(劉)', url: 'https://10.201.220.20/FeederSequence/UserDir/view8hide.aspx', icon: 'network', hotkey: 'f' },
+                        { title: '配電圖資查詢系統DMQS', url: 'http://10.201.220.17/DMQSWeb/dmqs/dsbnroom-information', icon: 'database', hotkey: 'd' }
+                    ]
+                },
+                {
+                    id: 'department',
+                    title: '部門使用',
+                    icon: 'users',
+                    bookmarks: [
+                        { title: 'KPI系統', url: 'http://10.6.51.42:8080/kpi/views/login.jsp', icon: 'chart', hotkey: 'k' },
+                        { title: '中華電信MDVPN', url: 'https://member.cht.com.tw/HiReg/checkcookieservlet?version=1.0&siteid=219&curl=https%3A%2F%2Fbms.cht.com.tw%2Fproxy%2Fmbms%2FmbrAuth.jsp&channelurl=&sessionid=&others=dXJsPW1kdnBuX290cC5qc3A%3D&checksum=e606b815a9d308ea62d4f6d50de3b355', icon: 'shield', hotkey: 'm' }
+                    ]
+                },
+                {
+                    id: 'custom',
+                    title: '自訂書籤',
+                    icon: 'folder',
+                    bookmarks: []
+                },
+                {
+                    id: 'other',
+                    title: '其他資源',
+                    icon: 'globe',
+                    bookmarks: [
+                        { title: '網路學院', url: 'https://elearning.taipower.com.tw', icon: 'globe', hotkey: 'e' },
+                        { title: 'MOPS公開資訊觀測站', url: 'https://mops.twse.com.tw/mops/#/web/home', icon: 'chart', hotkey: 'o' },
+                        { title: '台灣證券交易所', url: 'https://www.twse.com.tw/zh/index.html', icon: 'building', hotkey: 'w' },
+                        { title: '藏鋒選股系統', url: 'https://glaciercapitaltw-tech.github.io/glacier/', icon: 'chart', hotkey: 'g' },
+                        { title: '三大法人買賣超金額(TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/bfi82u.html', icon: 'chart', hotkey: 's' },
+                        { title: '投信買賣超 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/twt44u.html', icon: 'chart' },
+                        { title: '外資買賣超 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/twt38u.html', icon: 'chart' },
+                        { title: '三大法人買賣超日報 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/t86.html', icon: 'chart', hotkey: 'l' },
+                        { title: '證券櫃檯買賣中心(TPEx)', url: 'https://www.tpex.org.tw/zh-tw/index.html', icon: 'building' },
+                        { title: '投信買賣超 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/domestic-inst/day.html', icon: 'chart', hotkey: 'x' },
+                        { title: '外資買賣超 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/foreign/day.html', icon: 'chart', hotkey: 'y' },
+                        { title: '三大法人買賣超日報 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/detail/day.html', icon: 'chart', hotkey: 'z' },
+                        { title: 'Analyzer', url: 'https://grewillchi.github.io/Auto-Feeder-Analyzer/', icon: 'chart', hotkey: 'n' }
+                    ]
+                }
+            ];
+
+            const DEFAULT_COPY_ITEMS = [
+                { label: '北市區統編', value: '03765704' },
+                { label: '北市區電話', value: '23788111' },
+                { label: '北市區代號', value: '102' },
+                { label: '預設區域代碼', value: 'AREA=102' },
+                { label: '饋自課', value: 'u911622@taipower.com.tw;u160655@taipower.com.tw;u498360@taipower.com.tw;' },
+                { label: '開會', value: 'u911622@taipower.com.tw;u160655@taipower.com.tw;u498360@taipower.com.tw;u950725@taipower.com.tw;u034506@taipower.com.tw;u419085@taipower.com.tw;u178943@taipower.com.tw;u118137@taipower.com.tw;u274023@taipower.com.tw;' }
+            ];
+
+            const ICONS = {
+                link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>',
+                building: '<rect width="16" height="20" x="4" y="2" rx="2" ry="2"></rect><path d="M9 22v-4h6v4"></path><path d="M8 6h.01"></path><path d="M16 6h.01"></path><path d="M12 6h.01"></path><path d="M12 10h.01"></path><path d="M12 14h.01"></path><path d="M16 10h.01"></path><path d="M16 14h.01"></path><path d="M8 10h.01"></path><path d="M8 14h.01"></path>',
+                database: '<ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5V19A9 3 0 0 0 21 19V5"></path><path d="M3 12A9 3 0 0 0 21 12"></path>',
+                chart: '<path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path>',
+                map: '<polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" x2="9" y1="3" y2="18"></line><line x1="15" x2="15" y1="6" y2="21"></line>',
+                shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>',
+                cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>',
+                globe: '<circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path>',
+                network: '<rect x="16" y="16" width="6" height="6" rx="1"></rect><rect x="2" y="16" width="6" height="6" rx="1"></rect><rect x="9" y="2" width="6" height="6" rx="1"></rect><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"></path><path d="M12 12V8"></path>',
+                star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+                users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path>',
+                folder: '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"></path>'
+            };
+
+            const state = {
                 filterKeyword: '',
                 activeTab: 'all',
-                copiedItem: null,
                 pinnedUrls: [],
                 customBookmarks: [],
-                showAddModal: false,
-                showHotkeyGuide: true,
-                newBookmark: {
-                    title: '',
-                    url: '',
-                    categoryId: 'custom',
-                    icon: 'fa-solid fa-link',
-                    badge: ''
-                },
-                toast: {
-                    show: false,
-                    message: ''
-                },
+                customCopyItems: [],
+                copiedLabel: null,
+                hotkeysEnabled: true,
+                hotkeyGuideOpen: true,
+                theme: 'dark',
+                pendingConfirmAction: null
+            };
 
-                // 初始化時自動讀取 localStorage
-                init() {
-                    const savedPins = localStorage.getItem('tp_pinned_urls');
-                    if (savedPins) {
-                        try { this.pinnedUrls = JSON.parse(savedPins); } catch(e){}
+            let toastTimer = null;
+
+            function svgIcon(name, className) {
+                const paths = ICONS[name] || ICONS.link;
+                return '<svg class="' + (className || 'icon') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+            }
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/[&<>"']/g, function (ch) {
+                    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+                });
+            }
+
+            function sanitizeUrl(rawUrl) {
+                try {
+                    const parsed = new URL(String(rawUrl || '').trim());
+                    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                        return parsed.href;
                     }
+                } catch (e) {
+                    return null;
+                }
+                return null;
+            }
 
-                    const savedCustoms = localStorage.getItem('tp_custom_bookmarks');
-                    if (savedCustoms) {
-                        try { this.customBookmarks = JSON.parse(savedCustoms); } catch(e){}
-                    }
-                },
-
-                // 全域快捷鍵事件監聽器 (當焦點在 Input/Textarea/Select 上時不發動)
-                handleGlobalHotkey(e) {
-                    if (this.showAddModal) return;
-                    const activeEl = document.activeElement;
-                    const isInputting = activeEl && (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName) || activeEl.isContentEditable);
-                    if (isInputting) return;
-
-                    const key = e.key.toLowerCase();
-                    const target = this.hotkeyMap[key];
-                    if (target) {
-                        e.preventDefault();
-                        window.open(target.url, '_blank', 'noopener,noreferrer');
-                        this.showToast(`快捷鍵 [${key.toUpperCase()}]：開啟 ${target.title}`);
-                    }
-                },
-
-                // 快捷鍵對應表物件
-                get hotkeyMap() {
-                    const map = {};
-                    this.categories.forEach(cat => {
-                        cat.bookmarks.forEach(bm => {
-                            if (bm.hotkey) {
-                                map[bm.hotkey.toLowerCase()] = bm;
-                            }
-                        });
-                    });
-                    return map;
-                },
-
-                // 常用複製項目設定庫
-                copyItems: [
-                    { label: '北市區統編', value: '03765704' },
-                    { label: '北市區電話', value: '23788111' },
-                    { label: '北市區代號', value: '102' },
-                    { label: '預設區域代碼', value: 'AREA=102' },
-                    { label: '饋自課', value: 'u911622@taipower.com.tw;u160655@taipower.com.tw;u498360@taipower.com.tw;' },
-                    { label: '開會', value: 'u911622@taipower.com.tw;u160655@taipower.com.tw;u498360@taipower.com.tw;u950725@taipower.com.tw;u034506@taipower.com.tw;u419085@taipower.com.tw;u178943@taipower.com.tw;u118137@taipower.com.tw;u274023@taipower.com.tw;' }
-                ],
-
-                // Dynamic Input Values
-                dynamicInputs: {
-                    feederID: '',
-                    tpcID: '',
-                    tfmsName: '',
-                    stockID: ''
-                },
-
-                // 新增自訂書籤
-                addCustomBookmark() {
-                    if (!this.newBookmark.title || !this.newBookmark.url) return;
-
-                    const item = {
-                        title: this.newBookmark.title.trim(),
-                        url: this.newBookmark.url.trim(),
-                        icon: this.newBookmark.icon,
-                        badge: this.newBookmark.badge.trim() || '自訂',
-                        isCustom: true
-                    };
-
-                    this.customBookmarks.push({
-                        ...item,
-                        categoryId: this.newBookmark.categoryId
-                    });
-
-                    localStorage.setItem('tp_custom_bookmarks', JSON.stringify(this.customBookmarks));
-
-                    this.showToast('成功新增自訂書籤！');
-                    this.showAddModal = false;
-
-                    this.newBookmark = {
-                        title: '',
-                        url: '',
-                        categoryId: 'custom',
-                        icon: 'fa-solid fa-link',
-                        badge: ''
-                    };
-                },
-
-                // 刪除自訂書籤
-                deleteCustomBookmark(url) {
-                    if (!confirm('確定要刪除此自訂書籤嗎？')) return;
-
-                    this.customBookmarks = this.customBookmarks.filter(b => b.url !== url);
-                    this.pinnedUrls = this.pinnedUrls.filter(u => u !== url);
-
-                    localStorage.setItem('tp_custom_bookmarks', JSON.stringify(this.customBookmarks));
-                    localStorage.setItem('tp_pinned_urls', JSON.stringify(this.pinnedUrls));
-
-                    this.showToast('已刪除自訂書籤');
-                },
-
-                // 切換釘選狀態與寫入 LocalStorage
-                togglePin(url) {
-                    if (this.pinnedUrls.includes(url)) {
-                        this.pinnedUrls = this.pinnedUrls.filter(u => u !== url);
-                        this.showToast('已取消釘選');
-                    } else {
-                        this.pinnedUrls.push(url);
-                        this.showToast('已新增至釘選最愛');
-                    }
-                    localStorage.setItem('tp_pinned_urls', JSON.stringify(this.pinnedUrls));
-                },
-
-                isPinned(url) {
-                    return this.pinnedUrls.includes(url);
-                },
-
-                // 複製到剪貼簿功能
-                copyToClipboard(text, label) {
-                    if (!text) return;
-                    navigator.clipboard.writeText(text).then(() => {
-                        this.copiedItem = label;
-                        this.showToast(`已複製【${label}】: ${text}`);
-                        setTimeout(() => {
-                            if (this.copiedItem === label) {
-                                this.copiedItem = null;
-                            }
-                        }, 2000);
-                    }).catch(err => {
-                        console.error('複製失敗:', err);
-                    });
-                },
-
-                // 顯示 Toast 提示
-                showToast(msg) {
-                    this.toast.message = msg;
-                    this.toast.show = true;
-                    setTimeout(() => {
-                        this.toast.show = false;
-                    }, 2500);
-                },
-
-                // Dynamic Action Handlers
-                openDynamic(type) {
-                    let url = '';
-                    if (type === 'feeder') {
-                        const val = this.dynamicInputs.feederID.trim().toUpperCase();
-                        if (!val) return alert('請輸入 FeederID');
-                        url = 'http://10.21.67.215/website/ElementaryDiagram?AREA=102&FEEDER=' + encodeURIComponent(val);
-                    } else if (type === 'dsbn') {
-                        const val = this.dynamicInputs.tpcID.trim().toUpperCase();
-                        if (!val) return alert('請輸入 TPCID');
-                        url = 'http://10.201.220.17/geooms102/FeatureQuery/getDsbnCard?tpclid=' + encodeURIComponent(val);
-                    } else if (type === 'tfms') {
-                        const val = this.dynamicInputs.tfmsName.trim();
-                        if (!val) return alert('請輸入名稱');
-                        url = 'http://10.16.17.64/tfms/pops/Tfdetail.aspx?args=102;' + encodeURIComponent(val);
-                    } else if (type === 'stock') {
-                        const val = this.dynamicInputs.stockID.trim();
-                        if (!val) return alert('請輸入股票代號 (StockID)');
-                        url = 'https://norway.twsthr.info/StockHolders.aspx?stock=' + encodeURIComponent(val);
-                    }
-                    
-                    if (url) {
-                        window.open(url, '_blank', 'noopener,noreferrer');
-                    }
-                },
-
-                // 基礎分類與預設書籤資料庫（含快捷鍵 hotkey 設定）
-                rawCategories: [
-                    {
-                        id: 'portal',
-                        title: '公司入口首頁',
-                        icon: 'fa-solid fa-house-laptop',
-                        bookmarks: [
-                            { title: '公司網站', url: 'https://w3.taipower.com.tw/tpc/web/index.aspx', icon: 'fa-solid fa-building', hotkey: 'c' },
-                            { title: '配電處', url: 'http://10.26.0.149/default.htm', icon: 'fa-solid fa-sitemap', hotkey: 'p' },
-                            { title: '北市區處首頁', url: 'http://10.201.220.103/taipei_web/Default.aspx', icon: 'fa-solid fa-location-dot', hotkey: 't' },
-                            { title: '台電教育休閒網(會館)', url: 'https://service.taipower.com.tw/travel/', icon: 'fa-solid fa-umbrella-beach', hotkey: 'r' },
-                            { title: '台電OneDrive', url: 'https://onedrive.live.com/login', icon: 'fa-solid fa-umbrella-beach', hotkey: 'a' }
-                        ]
-                    },
-                    {
-                        id: 'daily',
-                        title: '每日常用',
-                        icon: 'fa-solid fa-star',
-                        bookmarks: [
-                            { title: 'NDCIS系統', url: 'https://intra.ndcis.taipower.com.tw/ndcis/web/Login/Index?ReturnUrl=%2fndcis%2fweb', icon: 'fa-solid fa-key', hotkey: '1' },
-                            { title: 'GeoOMS', url: 'http://10.201.220.17/geooms102/#!/olmaps', icon: 'fa-solid fa-map-location-dot', hotkey: '2' },
-                            { title: '配電饋線系統(劉)', url: 'https://10.201.220.20/FeederSequence/UserDir/view8hide.aspx', icon: 'fa-solid fa-network-wired', hotkey: 'f' },
-                            { title: '配電圖資查詢系統DMQS', url: 'http://10.201.220.17/DMQSWeb/dmqs/dsbnroom-information', icon: 'fa-solid fa-database', hotkey: 'd' }
-                        ]
-                    },
-                    {
-                        id: 'department',
-                        title: '部門使用',
-                        icon: 'fa-solid fa-users-gear',
-                        bookmarks: [
-                            { title: 'KPI系統', url: 'http://10.6.51.42:8080/kpi/views/login.jsp', icon: 'fa-solid fa-chart-line', hotkey: 'k' },
-                            { title: '中華電信MDVPN', url: 'https://member.cht.com.tw/HiReg/checkcookieservlet?version=1.0&siteid=219&curl=https%3A%2F%2Fbms.cht.com.tw%2Fproxy%2Fmbms%2FmbrAuth.jsp&channelurl=&sessionid=&others=dXJsPW1kdnBuX290cC5qc3A%3D&checksum=e606b815a9d308ea62d4f6d50de3b355', icon: 'fa-solid fa-shield-halved', hotkey: 'm' }
-                        ]
-                    },
-                    {
-                        id: 'custom',
-                        title: '自訂書籤',
-                        icon: 'fa-solid fa-folder-plus',
-                        bookmarks: []
-                    },
-                    {
-                        id: 'other',
-                        title: '其他資源',
-                        icon: 'fa-solid fa-globe',
-                        bookmarks: [
-                            { title: '網路學院', url: 'https://elearning.taipower.com.tw', icon: 'fa-solid fa-graduation-cap', hotkey: 'e' },
-                            { title: 'MOPS公開資訊觀測站', url: 'https://mops.twse.com.tw/mops/#/web/home', icon: 'fa-solid fa-chart-pie', hotkey: 'o' },
-                            { title: '台灣證券交易所', url: 'https://www.twse.com.tw/zh/index.html', icon: 'fa-solid fa-landmark', hotkey: 'w' },
-                            { title: '藏鋒選股系統', url: 'https://glaciercapitaltw-tech.github.io/glacier/', icon: 'fa-solid fa-magnifying-glass-dollar', hotkey: 'g' },
-                            { title: '三大法人買賣超金額(TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/bfi82u.html', icon: 'fa-solid fa-coins', hotkey: 's' },
-                            { title: '投信買賣超 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/twt44u.html', icon: 'fa-solid fa-arrow-trend-up' },
-                            { title: '外資買賣超 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/twt38u.html', icon: 'fa-solid fa-money-bill-transfer' },
-                            { title: '三大法人買賣超日報 (TWSE)', url: 'https://www.twse.com.tw/zh/trading/foreign/t86.html', icon: 'fa-solid fa-file-invoice-dollar', hotkey: 'l' },
-                            { title: '證券櫃檯買賣中心(TPEx)', url: 'https://www.tpex.org.tw/zh-tw/index.html', icon: 'fa-solid fa-building-columns' },
-                            { title: '投信買賣超 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/domestic-inst/day.html', icon: 'fa-solid fa-chart-column', hotkey: 'x' },
-                            { title: '外資買賣超 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/foreign/day.html', icon: 'fa-solid fa-hand-holding-dollar', hotkey: 'y' },
-                            { title: '三大法人買賣超日報 (TPEx)', url: 'https://www.tpex.org.tw/zh-tw/mainboard/trading/major-institutional/detail/day.html', icon: 'fa-solid fa-newspaper', hotkey: 'z' },
-                            { title: 'Analyzer', url: 'https://grewillchi.github.io/Auto-Feeder-Analyzer/', icon: 'fa-solid fa-newspaper', hotkey: 'n' }
-                        ]
-                    }
-                ],
-
-                // 動態合併預設與自訂書籤
-                get categories() {
-                    return this.rawCategories.map(cat => {
-                        const customItems = this.customBookmarks.filter(b => b.categoryId === cat.id || (cat.id === 'custom' && (!b.categoryId || b.categoryId === 'custom')));
-                        return {
-                            ...cat,
-                            bookmarks: [...cat.bookmarks, ...customItems]
-                        };
-                    });
-                },
-
-                // 計算所有目前處於釘選狀態的書籤物件
-                get pinnedBookmarks() {
-                    const allBMs = [];
-                    this.categories.forEach(cat => {
-                        cat.bookmarks.forEach(bm => {
-                            if (this.isPinned(bm.url) && !allBMs.some(b => b.url === bm.url)) {
-                                allBMs.push(bm);
-                            }
-                        });
-                    });
-                    return allBMs;
-                },
-
-                // Helper to get formatted domain name
-                formatDomain(urlStr) {
-                    try {
-                        const url = new URL(urlStr);
-                        return url.hostname;
-                    } catch (e) {
-                        return urlStr;
-                    }
-                },
-
-                // Calculated total count
-                get totalBookmarksCount() {
-                    return this.categories.reduce((acc, cat) => acc + cat.bookmarks.length, 0);
-                },
-
-                // Get count for single category
-                getCategoryCount(catId) {
-                    const cat = this.categories.find(c => c.id === catId);
-                    return cat ? cat.bookmarks.length : 0;
-                },
-
-                // Computed filtered categories & bookmarks based on search filter & active tab
-                get filteredCategories() {
-                    const kw = this.filterKeyword.trim().toLowerCase();
-                    
-                    return this.categories
-                        .filter(cat => this.activeTab === 'all' || cat.id === this.activeTab)
-                        .map(cat => {
-                            const filteredBMs = cat.bookmarks.filter(bm => {
-                                if (!kw) return true;
-                                return bm.title.toLowerCase().includes(kw) || 
-                                       bm.url.toLowerCase().includes(kw);
-                            });
-                            return { ...cat, bookmarks: filteredBMs };
-                        })
-                        .filter(cat => cat.bookmarks.length > 0);
+            function isIntranetHost(urlStr) {
+                try {
+                    const host = new URL(urlStr).hostname;
+                    return /^10\.|^192\.168\.|^172\.(1[6-9]|2\d|3[01])\.|^localhost$/i.test(host);
+                } catch (e) {
+                    return false;
                 }
             }
-        }
+
+            function formatDomain(urlStr) {
+                try {
+                    return new URL(urlStr).hostname;
+                } catch (e) {
+                    return urlStr;
+                }
+            }
+
+            function readStorage(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (e) {
+                    return fallback;
+                }
+            }
+
+            function writeStorage(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                } catch (e) {
+                    showToast('無法寫入本機儲存空間', 'warn');
+                }
+            }
+
+            function showToast(msg, type) {
+                const toast = document.getElementById('toast');
+                const toastText = document.getElementById('toastText');
+                toastText.textContent = msg;
+                toast.className = 'toast visible' + (type ? ' ' + type : '');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    toast.classList.remove('visible');
+                }, 2600);
+            }
+
+            function getCategories() {
+                return BASE_CATEGORIES.map(function (cat) {
+                    const customs = state.customBookmarks.map(function (item, idx) {
+                        return Object.assign({}, item, { customIndex: idx, isCustom: true });
+                    }).filter(function (b) {
+                        return b.categoryId === cat.id || (cat.id === 'custom' && (!b.categoryId || !BASE_CATEGORIES.some(function (c) { return c.id === b.categoryId; })));
+                    });
+                    return {
+                        id: cat.id,
+                        title: cat.title,
+                        icon: cat.icon,
+                        bookmarks: cat.bookmarks.concat(customs)
+                    };
+                });
+            }
+
+            function getHotkeyMap() {
+                const map = {};
+                getCategories().forEach(function (cat) {
+                    cat.bookmarks.forEach(function (bm) {
+                        if (bm.hotkey && /^[a-z0-9]$/i.test(bm.hotkey)) {
+                            map[bm.hotkey.toLowerCase()] = bm;
+                        }
+                    });
+                });
+                return map;
+            }
+
+            function openSafeUrl(url) {
+                const safe = sanitizeUrl(url);
+                if (!safe) {
+                    showToast('無效或不安全的網址格式（僅支援 http / https）', 'error');
+                    return false;
+                }
+                window.open(safe, '_blank', 'noopener,noreferrer');
+                return true;
+            }
+
+            function copyText(text, label) {
+                if (!text) return;
+                const finish = function () {
+                    state.copiedLabel = label;
+                    showToast('已複製【' + label + '】');
+                    renderCopyGrid();
+                    setTimeout(function () {
+                        if (state.copiedLabel === label) {
+                            state.copiedLabel = null;
+                            renderCopyGrid();
+                        }
+                    }, 1800);
+                };
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(finish).catch(function () {
+                        fallbackCopy(text, finish);
+                    });
+                } else {
+                    fallbackCopy(text, finish);
+                }
+            }
+
+            function fallbackCopy(text, onDone) {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    onDone();
+                } catch (e) {
+                    showToast('複製失敗，請手動選取複製', 'error');
+                }
+            }
+
+            function renderHotkeyGuide() {
+                const grid = document.getElementById('hotkeyGrid');
+                const guideBtn = document.getElementById('toggleHotkeyGuideBtn');
+                const enabledBtn = document.getElementById('toggleHotkeysEnabledBtn');
+
+                guideBtn.textContent = state.hotkeyGuideOpen ? '收合指南' : '展開指南';
+                enabledBtn.textContent = state.hotkeysEnabled ? '快捷鍵：啟用中' : '快捷鍵：已停用';
+                grid.classList.toggle('hidden', !state.hotkeyGuideOpen);
+
+                const map = getHotkeyMap();
+                const keys = Object.keys(map);
+                grid.innerHTML = keys.map(function (k) {
+                    const bm = map[k];
+                    return '<button type="button" class="hotkey-chip" data-open-url="' + escapeHtml(bm.url) + '" title="' + escapeHtml(bm.title) + '">' +
+                        '<span class="hotkey-chip-title">' + escapeHtml(bm.title) + '</span>' +
+                        '<kbd>' + escapeHtml(k.toUpperCase()) + '</kbd>' +
+                    '</button>';
+                }).join('');
+            }
+
+            function renderCopyGrid() {
+                const grid = document.getElementById('copyGrid');
+                const allItems = DEFAULT_COPY_ITEMS.map(function (it) {
+                    return { label: it.label, value: it.value, customIndex: -1 };
+                }).concat(state.customCopyItems.map(function (it, idx) {
+                    return { label: it.label, value: it.value, customIndex: idx };
+                }));
+
+                grid.innerHTML = allItems.map(function (item, idx) {
+                    const isCopied = state.copiedLabel === item.label;
+                    const deleteBtn = item.customIndex >= 0
+                        ? '<span class="copy-delete-btn" data-delete-copy="' + item.customIndex + '" title="刪除此項目" role="button" tabindex="0">✕</span>'
+                        : '';
+                    return '<button type="button" class="copy-card' + (isCopied ? ' copied' : '') + '" data-copy-index="' + idx + '">' +
+                        '<div class="copy-card-top">' +
+                            '<span class="copy-label">' + escapeHtml(item.label) + '</span>' +
+                            '<span style="display:flex;align-items:center;gap:4px;">' +
+                                deleteBtn +
+                                '<span style="font-size:11px;color:' + (isCopied ? 'var(--emerald)' : 'var(--text-muted)') + ';">' + (isCopied ? '✓' : '複製') + '</span>' +
+                            '</span>' +
+                        '</div>' +
+                        '<div class="copy-value">' + escapeHtml(item.value) + '</div>' +
+                    '</button>';
+                }).join('');
+
+                grid.dataset.items = JSON.stringify(allItems);
+            }
+
+            function buildBookmarkCard(bm) {
+                const safeUrl = sanitizeUrl(bm.url) || '#';
+                const pinned = state.pinnedUrls.indexOf(bm.url) !== -1;
+                const badgeText = bm.badge || (isIntranetHost(bm.url) ? '內網' : '');
+                const badgeClass = isIntranetHost(bm.url) && !bm.badge ? 'bm-badge intranet' : 'bm-badge';
+
+                return '<article class="bm-card' + (pinned ? ' pinned' : '') + '">' +
+                    '<div>' +
+                        '<div class="bm-card-top">' +
+                            '<div class="bm-icon-box">' + svgIcon(bm.icon || 'link', 'icon') + '</div>' +
+                            '<div class="bm-actions">' +
+                                (bm.hotkey ? '<kbd title="全域快捷鍵">' + escapeHtml(bm.hotkey.toUpperCase()) + '</kbd>' : '') +
+                                (bm.isCustom ? '<button type="button" class="bm-action-btn" data-edit-bm="' + bm.customIndex + '" title="編輯書籤">✎</button>' : '') +
+                                (bm.isCustom ? '<button type="button" class="bm-action-btn delete-btn" data-delete-bm="' + bm.customIndex + '" title="刪除書籤">✕</button>' : '') +
+                                '<button type="button" class="bm-action-btn' + (pinned ? ' pin-active' : '') + '" data-pin-url="' + escapeHtml(bm.url) + '" title="' + (pinned ? '取消釘選' : '釘選至最愛') + '">' + (pinned ? '★' : '☆') + '</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<a class="bm-link" href="' + escapeHtml(safeUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                            '<h3 class="bm-title">' + escapeHtml(bm.title) + '</h3>' +
+                            '<p class="bm-url">' + escapeHtml(bm.url) + '</p>' +
+                        '</a>' +
+                    '</div>' +
+                    '<div class="bm-footer">' +
+                        '<span class="bm-domain">' + escapeHtml(formatDomain(bm.url)) + '</span>' +
+                        (badgeText ? '<span class="' + badgeClass + '">' + escapeHtml(badgeText) + '</span>' : '') +
+                    '</div>' +
+                '</article>';
+            }
+
+            function renderPinned() {
+                const section = document.getElementById('pinnedSection');
+                const grid = document.getElementById('pinnedGrid');
+                const countEl = document.getElementById('pinnedCount');
+
+                const seen = {};
+                const pinnedList = [];
+                getCategories().forEach(function (cat) {
+                    cat.bookmarks.forEach(function (bm) {
+                        if (state.pinnedUrls.indexOf(bm.url) !== -1 && !seen[bm.url]) {
+                            seen[bm.url] = true;
+                            pinnedList.push(bm);
+                        }
+                    });
+                });
+
+                countEl.textContent = '(' + pinnedList.length + ')';
+                if (pinnedList.length === 0) {
+                    section.classList.add('hidden');
+                    grid.innerHTML = '';
+                    return;
+                }
+                section.classList.remove('hidden');
+                grid.innerHTML = pinnedList.map(buildBookmarkCard).join('');
+            }
+
+            function renderTabsAndBookmarks() {
+                const categories = getCategories();
+                const totalCount = categories.reduce(function (sum, c) { return sum + c.bookmarks.length; }, 0);
+                const tabsBar = document.getElementById('tabsBar');
+
+                let tabsHtml = '<button type="button" class="tab-btn' + (state.activeTab === 'all' ? ' active' : '') + '" data-tab="all">' +
+                    '<span>全部顯示</span><span class="tab-count">' + totalCount + '</span></button>';
+
+                categories.forEach(function (cat) {
+                    tabsHtml += '<button type="button" class="tab-btn' + (state.activeTab === cat.id ? ' active' : '') + '" data-tab="' + escapeHtml(cat.id) + '">' +
+                        svgIcon(cat.icon, 'icon') +
+                        '<span>' + escapeHtml(cat.title) + '</span>' +
+                        '<span class="tab-count">' + cat.bookmarks.length + '</span>' +
+                    '</button>';
+                });
+                tabsBar.innerHTML = tabsHtml;
+
+                const kw = state.filterKeyword.trim().toLowerCase();
+                const visibleCats = categories.filter(function (cat) {
+                    return state.activeTab === 'all' || state.activeTab === cat.id;
+                }).map(function (cat) {
+                    const filtered = cat.bookmarks.filter(function (bm) {
+                        if (!kw) return true;
+                        return bm.title.toLowerCase().indexOf(kw) !== -1 ||
+                               bm.url.toLowerCase().indexOf(kw) !== -1 ||
+                               (bm.badge && bm.badge.toLowerCase().indexOf(kw) !== -1) ||
+                               (bm.hotkey && bm.hotkey.toLowerCase() === kw);
+                    });
+                    return { id: cat.id, title: cat.title, icon: cat.icon, bookmarks: filtered };
+                }).filter(function (cat) {
+                    return cat.bookmarks.length > 0;
+                });
+
+                const container = document.getElementById('bookmarksContainer');
+                if (visibleCats.length === 0) {
+                    container.innerHTML = '<div class="empty-state">' +
+                        '<p style="margin:0 0 10px;">找不到符合條件的書籤' + (kw ? '：「' + escapeHtml(state.filterKeyword) + '」' : '') + '</p>' +
+                        (kw ? '<button type="button" id="resetFilterBtn" class="btn btn-ghost">清除搜尋條件</button>' : '') +
+                    '</div>';
+                    return;
+                }
+
+                container.innerHTML = visibleCats.map(function (cat) {
+                    return '<div>' +
+                        '<h2 class="section-heading">' +
+                            '<span style="color: var(--brand);">' + svgIcon(cat.icon, 'icon') + '</span>' +
+                            '<span>' + escapeHtml(cat.title) + '</span>' +
+                            '<span class="section-count">(' + cat.bookmarks.length + ')</span>' +
+                        '</h2>' +
+                        '<div class="bookmark-grid">' + cat.bookmarks.map(buildBookmarkCard).join('') + '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            function renderCategoryOptions() {
+                const select = document.getElementById('bmCategory');
+                select.innerHTML = BASE_CATEGORIES.map(function (cat) {
+                    return '<option value="' + escapeHtml(cat.id) + '">' + escapeHtml(cat.title) + '</option>';
+                }).join('');
+                select.value = 'custom';
+            }
+
+            function renderAll() {
+                renderHotkeyGuide();
+                renderCopyGrid();
+                renderPinned();
+                renderTabsAndBookmarks();
+            }
+
+            function openModal(id) {
+                document.getElementById(id).classList.add('open');
+            }
+
+            function closeModal(id) {
+                document.getElementById(id).classList.remove('open');
+            }
+
+            function closeAllModals() {
+                document.querySelectorAll('.modal-backdrop.open').forEach(function (el) {
+                    el.classList.remove('open');
+                });
+            }
+
+            function openConfirm(message, onConfirm) {
+                document.getElementById('confirmMessage').textContent = message;
+                state.pendingConfirmAction = onConfirm;
+                openModal('confirmModal');
+            }
+
+            function applyTheme(theme) {
+                state.theme = theme === 'light' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                writeStorage(STORAGE_KEYS.THEME, state.theme);
+            }
+
+            function handleDynamicQuery(type) {
+                const config = {
+                    feeder: { inputId: 'inputFeeder', msg: '請輸入 FeederID', upper: true, base: 'http://10.21.67.215/website/ElementaryDiagram?AREA=102&FEEDER=' },
+                    dsbn: { inputId: 'inputDsbn', msg: '請輸入 TPCID', upper: true, base: 'http://10.201.220.17/geooms102/FeatureQuery/getDsbnCard?tpclid=' },
+                    tfms: { inputId: 'inputTfms', msg: '請輸入變壓器名稱', upper: false, base: 'http://10.16.17.64/tfms/pops/Tfdetail.aspx?args=102;' },
+                    stock: { inputId: 'inputStock', msg: '請輸入股票代號 (StockID)', upper: false, base: 'https://norway.twsthr.info/StockHolders.aspx?stock=' }
+                }[type];
+
+                if (!config) return;
+                const input = document.getElementById(config.inputId);
+                let val = input.value.trim();
+                if (!val) {
+                    input.focus();
+                    showToast(config.msg, 'warn');
+                    return;
+                }
+                if (config.upper) val = val.toUpperCase();
+                openSafeUrl(config.base + encodeURIComponent(val));
+            }
+
+            function init() {
+                state.pinnedUrls = readStorage(STORAGE_KEYS.PINS, []);
+                state.customBookmarks = readStorage(STORAGE_KEYS.CUSTOM_BM, []).filter(function (b) {
+                    return b && b.title && sanitizeUrl(b.url);
+                });
+                state.customCopyItems = readStorage(STORAGE_KEYS.CUSTOM_COPY, []).filter(function (c) {
+                    return c && c.label && c.value;
+                });
+                state.hotkeysEnabled = readStorage(STORAGE_KEYS.HOTKEYS, true);
+                state.hotkeyGuideOpen = readStorage(STORAGE_KEYS.GUIDE, true);
+                applyTheme(readStorage(STORAGE_KEYS.THEME, 'dark'));
+
+                renderCategoryOptions();
+                renderAll();
+
+                // Search input
+                const searchInput = document.getElementById('searchInput');
+                const clearSearchBtn = document.getElementById('clearSearchBtn');
+                const searchShortcutHint = document.getElementById('searchShortcutHint');
+
+                function syncSearchUI() {
+                    const hasVal = searchInput.value.length > 0;
+                    clearSearchBtn.classList.toggle('visible', hasVal);
+                    searchShortcutHint.classList.toggle('hidden', hasVal);
+                }
+
+                searchInput.addEventListener('input', function () {
+                    state.filterKeyword = searchInput.value;
+                    syncSearchUI();
+                    renderTabsAndBookmarks();
+                });
+
+                clearSearchBtn.addEventListener('click', function () {
+                    searchInput.value = '';
+                    state.filterKeyword = '';
+                    syncSearchUI();
+                    renderTabsAndBookmarks();
+                    searchInput.focus();
+                });
+
+                // Theme & toggles
+                document.getElementById('toggleThemeBtn').addEventListener('click', function () {
+                    applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+                });
+
+                document.getElementById('toggleHotkeyGuideBtn').addEventListener('click', function () {
+                    state.hotkeyGuideOpen = !state.hotkeyGuideOpen;
+                    writeStorage(STORAGE_KEYS.GUIDE, state.hotkeyGuideOpen);
+                    renderHotkeyGuide();
+                });
+
+                document.getElementById('toggleHotkeysEnabledBtn').addEventListener('click', function () {
+                    state.hotkeysEnabled = !state.hotkeysEnabled;
+                    writeStorage(STORAGE_KEYS.HOTKEYS, state.hotkeysEnabled);
+                    renderHotkeyGuide();
+                    showToast(state.hotkeysEnabled ? '已啟用全域快捷鍵' : '已暫停全域快捷鍵');
+                });
+
+                // Dynamic query buttons & Enter key
+                document.querySelectorAll('[data-dynamic]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        handleDynamicQuery(btn.getAttribute('data-dynamic'));
+                    });
+                });
+
+                ['inputFeeder', 'inputDsbn', 'inputTfms', 'inputStock'].forEach(function (id, idx) {
+                    const types = ['feeder', 'dsbn', 'tfms', 'stock'];
+                    document.getElementById(id).addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleDynamicQuery(types[idx]);
+                        }
+                    });
+                });
+
+                // Modals open/close
+                document.getElementById('openAddModalBtn').addEventListener('click', function () {
+                    document.getElementById('bookmarkModalTitle').textContent = '新增自訂書籤';
+                    document.getElementById('bmEditIndex').value = '-1';
+                    document.getElementById('bookmarkForm').reset();
+                    document.getElementById('bmCategory').value = 'custom';
+                    openModal('bookmarkModal');
+                    document.getElementById('bmTitle').focus();
+                });
+
+                document.getElementById('openAddCopyModalBtn').addEventListener('click', function () {
+                    document.getElementById('copyForm').reset();
+                    openModal('copyModal');
+                    document.getElementById('copyLabelInput').focus();
+                });
+
+                document.getElementById('openBackupModalBtn').addEventListener('click', function () {
+                    openModal('backupModal');
+                });
+
+                document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        closeModal(btn.getAttribute('data-close-modal'));
+                    });
+                });
+
+                document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+                    backdrop.addEventListener('click', function (e) {
+                        if (e.target === backdrop) backdrop.classList.remove('open');
+                    });
+                });
+
+                // Bookmark form submit
+                document.getElementById('bookmarkForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const title = document.getElementById('bmTitle').value.trim();
+                    const rawUrl = document.getElementById('bmUrl').value.trim();
+                    const safeUrl = sanitizeUrl(rawUrl);
+                    if (!title || !safeUrl) {
+                        showToast('請輸入有效標題與 http/https 網址', 'error');
+                        return;
+                    }
+                    const hotkey = document.getElementById('bmHotkey').value.trim().toLowerCase();
+                    if (hotkey && !/^[a-z0-9]$/.test(hotkey)) {
+                        showToast('快捷鍵僅限單一英文字母或數字', 'warn');
+                        return;
+                    }
+
+                    const entry = {
+                        title: title,
+                        url: safeUrl,
+                        categoryId: document.getElementById('bmCategory').value || 'custom',
+                        badge: document.getElementById('bmBadge').value.trim() || '自訂',
+                        icon: document.getElementById('bmIcon').value || 'link',
+                        hotkey: hotkey || ''
+                    };
+
+                    const editIdx = parseInt(document.getElementById('bmEditIndex').value, 10);
+                    if (editIdx >= 0 && editIdx < state.customBookmarks.length) {
+                        state.customBookmarks[editIdx] = entry;
+                        showToast('已更新自訂書籤');
+                    } else {
+                        state.customBookmarks.push(entry);
+                        showToast('成功新增自訂書籤');
+                    }
+
+                    writeStorage(STORAGE_KEYS.CUSTOM_BM, state.customBookmarks);
+                    closeModal('bookmarkModal');
+                    renderAll();
+                });
+
+                // Quick Copy form submit
+                document.getElementById('copyForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const label = document.getElementById('copyLabelInput').value.trim();
+                    const value = document.getElementById('copyValueInput').value.trim();
+                    if (!label || !value) return;
+                    state.customCopyItems.push({ label: label, value: value });
+                    writeStorage(STORAGE_KEYS.CUSTOM_COPY, state.customCopyItems);
+                    closeModal('copyModal');
+                    renderCopyGrid();
+                    showToast('已新增一鍵複製項目');
+                });
+
+                // Confirm modal action
+                document.getElementById('confirmActionBtn').addEventListener('click', function () {
+                    const fn = state.pendingConfirmAction;
+                    state.pendingConfirmAction = null;
+                    closeModal('confirmModal');
+                    if (typeof fn === 'function') fn();
+                });
+
+                // Export / Import JSON
+                document.getElementById('exportJsonBtn').addEventListener('click', function () {
+                    const payload = {
+                        version: 1,
+                        exportedAt: new Date().toISOString(),
+                        pinnedUrls: state.pinnedUrls,
+                        customBookmarks: state.customBookmarks,
+                        customCopyItems: state.customCopyItems
+                    };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'workstation-bookmarks-backup.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('已匯出 JSON 備份檔');
+                });
+
+                document.getElementById('importJsonInput').addEventListener('change', function (e) {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function () {
+                        try {
+                            const data = JSON.parse(String(reader.result || '{}'));
+                            if (Array.isArray(data.pinnedUrls)) {
+                                state.pinnedUrls = data.pinnedUrls.filter(function (u) { return !!sanitizeUrl(u); });
+                                writeStorage(STORAGE_KEYS.PINS, state.pinnedUrls);
+                            }
+                            if (Array.isArray(data.customBookmarks)) {
+                                state.customBookmarks = data.customBookmarks.filter(function (b) {
+                                    return b && typeof b.title === 'string' && sanitizeUrl(b.url);
+                                }).map(function (b) {
+                                    return {
+                                        title: b.title.trim(),
+                                        url: sanitizeUrl(b.url),
+                                        categoryId: b.categoryId || 'custom',
+                                        badge: typeof b.badge === 'string' ? b.badge.trim() : '自訂',
+                                        icon: ICONS[b.icon] ? b.icon : 'link',
+                                        hotkey: typeof b.hotkey === 'string' && /^[a-z0-9]$/i.test(b.hotkey) ? b.hotkey.toLowerCase() : ''
+                                    };
+                                });
+                                writeStorage(STORAGE_KEYS.CUSTOM_BM, state.customBookmarks);
+                            }
+                            if (Array.isArray(data.customCopyItems)) {
+                                state.customCopyItems = data.customCopyItems.filter(function (c) {
+                                    return c && typeof c.label === 'string' && typeof c.value === 'string';
+                                });
+                                writeStorage(STORAGE_KEYS.CUSTOM_COPY, state.customCopyItems);
+                            }
+                            renderAll();
+                            closeModal('backupModal');
+                            showToast('匯入備份成功');
+                        } catch (err) {
+                            showToast('JSON 格式錯誤，無法匯入', 'error');
+                        }
+                        e.target.value = '';
+                    };
+                    reader.readAsText(file);
+                });
+
+                // Delegated clicks
+                document.getElementById('hotkeyGrid').addEventListener('click', function (e) {
+                    const chip = e.target.closest('[data-open-url]');
+                    if (chip) openSafeUrl(chip.getAttribute('data-open-url'));
+                });
+
+                document.getElementById('copyGrid').addEventListener('click', function (e) {
+                    const delBtn = e.target.closest('[data-delete-copy]');
+                    if (delBtn) {
+                        e.stopPropagation();
+                        const idx = parseInt(delBtn.getAttribute('data-delete-copy'), 10);
+                        openConfirm('確定要刪除此自訂複製項目嗎？', function () {
+                            state.customCopyItems.splice(idx, 1);
+                            writeStorage(STORAGE_KEYS.CUSTOM_COPY, state.customCopyItems);
+                            renderCopyGrid();
+                            showToast('已刪除複製項目');
+                        });
+                        return;
+                    }
+                    const card = e.target.closest('[data-copy-index]');
+                    if (card) {
+                        const items = JSON.parse(document.getElementById('copyGrid').dataset.items || '[]');
+                        const item = items[parseInt(card.getAttribute('data-copy-index'), 10)];
+                        if (item) copyText(item.value, item.label);
+                    }
+                });
+
+                document.getElementById('tabsBar').addEventListener('click', function (e) {
+                    const btn = e.target.closest('[data-tab]');
+                    if (!btn) return;
+                    state.activeTab = btn.getAttribute('data-tab');
+                    renderTabsAndBookmarks();
+                });
+
+                document.body.addEventListener('click', function (e) {
+                    if (e.target.id === 'resetFilterBtn') {
+                        searchInput.value = '';
+                        state.filterKeyword = '';
+                        syncSearchUI();
+                        renderTabsAndBookmarks();
+                        return;
+                    }
+
+                    const pinBtn = e.target.closest('[data-pin-url]');
+                    if (pinBtn) {
+                        const url = pinBtn.getAttribute('data-pin-url');
+                        const idx = state.pinnedUrls.indexOf(url);
+                        if (idx !== -1) {
+                            state.pinnedUrls.splice(idx, 1);
+                            showToast('已取消釘選');
+                        } else {
+                            state.pinnedUrls.push(url);
+                            showToast('已釘選至最愛');
+                        }
+                        writeStorage(STORAGE_KEYS.PINS, state.pinnedUrls);
+                        renderPinned();
+                        renderTabsAndBookmarks();
+                        return;
+                    }
+
+                    const editBtn = e.target.closest('[data-edit-bm]');
+                    if (editBtn) {
+                        const idx = parseInt(editBtn.getAttribute('data-edit-bm'), 10);
+                        const item = state.customBookmarks[idx];
+                        if (!item) return;
+                        document.getElementById('bookmarkModalTitle').textContent = '編輯自訂書籤';
+                        document.getElementById('bmEditIndex').value = String(idx);
+                        document.getElementById('bmTitle').value = item.title;
+                        document.getElementById('bmUrl').value = item.url;
+                        document.getElementById('bmCategory').value = item.categoryId || 'custom';
+                        document.getElementById('bmBadge').value = item.badge || '';
+                        document.getElementById('bmIcon').value = item.icon || 'link';
+                        document.getElementById('bmHotkey').value = item.hotkey || '';
+                        openModal('bookmarkModal');
+                        return;
+                    }
+
+                    const delBtn = e.target.closest('[data-delete-bm]');
+                    if (delBtn) {
+                        const idx = parseInt(delBtn.getAttribute('data-delete-bm'), 10);
+                        const item = state.customBookmarks[idx];
+                        if (!item) return;
+                        openConfirm('確定要刪除「' + item.title + '」嗎？', function () {
+                            state.customBookmarks.splice(idx, 1);
+                            state.pinnedUrls = state.pinnedUrls.filter(function (u) { return u !== item.url; });
+                            writeStorage(STORAGE_KEYS.CUSTOM_BM, state.customBookmarks);
+                            writeStorage(STORAGE_KEYS.PINS, state.pinnedUrls);
+                            renderAll();
+                            showToast('已刪除自訂書籤');
+                        });
+                    }
+                });
+
+                // Global keyboard shortcuts
+                window.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        closeAllModals();
+                        if (document.activeElement === searchInput) searchInput.blur();
+                        return;
+                    }
+
+                    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                        e.preventDefault();
+                        searchInput.focus();
+                        searchInput.select();
+                        return;
+                    }
+
+                    if (document.querySelector('.modal-backdrop.open')) return;
+
+                    const active = document.activeElement;
+                    const isTyping = active && (['INPUT', 'TEXTAREA', 'SELECT'].indexOf(active.tagName) !== -1 || active.isContentEditable);
+                    if (isTyping) return;
+
+                    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                        e.preventDefault();
+                        searchInput.focus();
+                        return;
+                    }
+
+                    if (!state.hotkeysEnabled || e.ctrlKey || e.metaKey || e.altKey) return;
+
+                    const key = e.key.toLowerCase();
+                    const target = getHotkeyMap()[key];
+                    if (target) {
+                        e.preventDefault();
+                        if (openSafeUrl(target.url)) {
+                            showToast('快捷鍵 [' + key.toUpperCase() + ']：開啟 ' + target.title);
+                        }
+                    }
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', init);
+        })();
     </script>
 </body>
 </html>
