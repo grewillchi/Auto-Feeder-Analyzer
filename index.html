@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>台電饋線自動化系統 (SCADA) 訊息紀錄分析儀表板 v4.0</title>
+  <style>
+    :root {
+      --bg-main: #090e1a;
+      --bg-card: #111827;
+      --bg-card-elevated: #1e293b;
+      --bg-hover: #283548;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-cyan: #06b6d4;
+      --accent-blue: #38bdf8;
+      --accent-amber: #f59e0b;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --border-color: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.05) 0%, transparent 40%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 20px 24px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(245, 158, 11, 0.2));
+      border: 1px solid var(--accent-cyan);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-amber);
+      box-shadow: 0 0 15px rgba(6, 182, 212, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      background: linear-gradient(90deg, #f8fafc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-local {
+      background-color: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--accent-emerald);
+      padding: 4px 11px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-multi {
+      background-color: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent-blue);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* Privacy Notice Banner */
+    .privacy-banner {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 10px;
+      padding: 9px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: #a7f3d0;
+    }
+
+    .privacy-banner-tag {
+      font-family: "Consolas", monospace;
+      font-size: 0.73rem;
+      color: var(--accent-emerald);
+      background: rgba(16, 185, 129, 0.14);
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Upload Section */
+    .upload-section {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 860px) {
+      .upload-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .drop-zone {
+      background-color: var(--bg-card);
+      border: 2px dashed #334155;
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent-cyan);
+      background-color: rgba(6, 182, 212, 0.06);
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+    }
+
+    .drop-zone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .drop-zone-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .drop-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background-color: var(--bg-card-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .drop-info h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .drop-info p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .file-list-box {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .file-list-box.has-files {
+      display: flex;
+    }
+
+    .file-chip {
+      background-color: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent-blue);
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "Consolas", "Microsoft JhengHei", monospace;
+    }
+
+    .file-chip-remove {
+      background: none;
+      border: none;
+      color: var(--accent-rose);
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .btn-clear-files {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-width: 255px;
+    }
+
+    .encoding-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .encoding-select {
+      background-color: var(--bg-main);
+      border: 1px solid #334155;
+      color: var(--text-primary);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color-scheme: dark;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: none;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .progress-wrap.active {
+      display: block;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 8px;
+      background-color: var(--bg-main);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+      transition: width 0.15s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 16px;
+      border-radius: 9px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #0284c7);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(6, 182, 212, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-export {
+      background-color: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: var(--accent-emerald);
+    }
+
+    .btn-export:hover:not(:disabled) {
+      background-color: var(--accent-emerald);
+      color: #090e1a;
+    }
+
+    .btn-export:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn-expand {
+      background-color: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--accent-amber);
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .btn-expand:hover {
+      background-color: var(--accent-amber);
+      color: #090e1a;
+    }
+
+    .btn-secondary-sm {
+      background-color: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: var(--text-secondary);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary-sm:hover:not(:disabled) {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-secondary-sm:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background-color: var(--accent-cyan);
+    }
+
+    .kpi-card.amber::before { background-color: var(--accent-amber); }
+    .kpi-card.emerald::before { background-color: var(--accent-emerald); }
+    .kpi-card.blue::before { background-color: var(--accent-blue); }
+
+    .kpi-card .label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-card .value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-top: 4px;
+      font-family: "Consolas", monospace;
+    }
+
+    .kpi-card .sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    /* Charts Section (100% Pure CSS/HTML, Zero External Dependencies) */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chart-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .chart-hint {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .hbar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .hbar-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 56px;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      transition: background 0.15s;
+    }
+
+    .hbar-row:hover {
+      background-color: rgba(6, 182, 212, 0.1);
+    }
+
+    .hbar-label {
+      font-family: "Consolas", monospace;
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hbar-track {
+      height: 10px;
+      background-color: var(--bg-main);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .hbar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #06b6d4, #38bdf8);
+      border-radius: 999px;
+    }
+
+    .hbar-val {
+      font-family: "Consolas", monospace;
+      font-size: 0.78rem;
+      color: var(--text-primary);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .vbar-container {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 170px;
+      padding-top: 22px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .vbar-col {
+      flex: 1;
+      min-width: 26px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .vbar-col:hover .vbar-fill {
+      filter: brightness(1.25);
+    }
+
+    .vbar-col.active-date .vbar-fill {
+      background: linear-gradient(180deg, #f59e0b, #d97706);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+
+    .vbar-num {
+      font-family: "Consolas", monospace;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
+    .vbar-fill {
+      width: 100%;
+      max-width: 28px;
+      background: linear-gradient(180deg, #10b981, #059669);
+      border-radius: 4px 4px 0 0;
+      min-height: 4px;
+      transition: all 0.2s;
+    }
+
+    .vbar-date {
+      font-family: "Consolas", monospace;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Filter Toolbar */
+    .toolbar {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background-color: var(--bg-main);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background-color: var(--accent-cyan);
+      color: #090e1a;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      background-color: var(--bg-main);
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 0.8rem;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .input-control, .select-control, .date-control {
+      background-color: var(--bg-main);
+      border: 1px solid #334155;
+      color: var(--text-primary);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      transition: border-color 0.2s;
+      color-scheme: dark;
+    }
+
+    .input-control {
+      min-width: 240px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .select-control {
+      min-width: 200px;
+      max-width: 100%;
+    }
+
+    .date-control {
+      min-width: 145px;
+      font-family: "Consolas", sans-serif;
+    }
+
+    .input-control:focus, .select-control:focus, .date-control:focus {
+      outline: none;
+      border-color: var(--accent-cyan);
+    }
+
+    /* Table */
+    .table-container {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow-x: auto;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      background-color: #161f33;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.82rem;
+      padding: 13px 16px;
+      border-bottom: 1px solid #283548;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    th.sortable {
+      cursor: pointer;
+    }
+
+    th.sortable:hover {
+      color: var(--text-primary);
+    }
+
+    td {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+
+    tr.coord-group-start td {
+      border-top: 2px solid #283548;
+    }
+
+    tr.coord-group-alt {
+      background-color: rgba(30, 41, 59, 0.35);
+    }
+
+    tbody tr:hover {
+      background-color: rgba(6, 182, 212, 0.08);
+    }
+
+    .coord-btn {
+      font-family: "Consolas", "Monaco", monospace;
+      background-color: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: var(--accent-cyan);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .coord-btn:hover {
+      background-color: var(--accent-cyan);
+      color: #090e1a;
+    }
+
+    .coord-sub-badge {
+      font-family: "Consolas", monospace;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      padding-left: 8px;
+      border-left: 2px solid #334155;
+      cursor: pointer;
+    }
+
+    .coord-sub-badge:hover {
+      color: var(--accent-cyan);
+      text-decoration: underline;
+    }
+
+    .feeder-tag {
+      display: inline-block;
+      font-family: "Consolas", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 6px;
+    }
+
+    .loc-text {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .level-pill {
+      display: inline-block;
+      font-family: "Consolas", monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-right: 3px;
+    }
+
+    .lvl-al1 { background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .lvl-al2 { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .lvl-al3 { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .lvl-norm { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    .count-num {
+      font-family: "Consolas", monospace;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text-primary);
+    }
+
+    /* Pagination */
+    .pagination-bar {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background-color: #161f33;
+      border-top: 1px solid #283548;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .pagination-bar.active {
+      display: flex;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background-color: var(--bg-card);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 1220px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .modal-toolbar {
+      padding: 10px 22px;
+      background-color: #161f33;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 1.6rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 16px 22px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .raw-log-item {
+      font-family: "Consolas", "Monaco", monospace;
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      background-color: var(--bg-main);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      word-break: break-all;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .log-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 155px;
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .log-file-tag {
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .log-date-tag {
+      color: var(--accent-emerald);
+    }
+
+    .hl-coord {
+      color: var(--accent-cyan);
+      font-weight: 700;
+      background: rgba(6, 182, 212, 0.12);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .hl-type {
+      color: var(--accent-amber);
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.12);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 56px 20px;
+      color: var(--text-secondary);
+    }
+
+    footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- 頁首 -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon" title="台電饋線自動化系統">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>台電饋線自動化系統 (SCADA) 訊息紀錄分析儀表板 v4.0</h1>
+        <p>純前端單機運算版 ｜ 告警等級精準過濾、饋線與地點自動萃取、30萬列+分塊非同步解析</p>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge-local">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        100% 本機運算・零上傳
+      </span>
+      <span class="badge-multi">📂 多檔案批次支援</span>
+    </div>
+  </header>
+
+  <!-- 本機隱私聲明列 -->
+  <div class="privacy-banner">
+    <span>🛡️ <strong>資料安全保證：</strong>所有紀錄檔皆僅於您目前電腦的瀏覽器記憶體中解析，<strong>不會上傳至任何伺服器或雲端</strong>，載入頁面後亦可完全斷網離線使用。</span>
+    <span class="privacy-banner-tag">Client-Side Only · Zero Network Transfer</span>
+  </div>
+
+  <!-- 檔案上傳與控制區 -->
+  <section class="upload-section">
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".msg,.txt,.log,.csv" multiple style="display: none;">
+      <div class="drop-zone-top">
+        <div class="drop-zone-left">
+          <div class="drop-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="drop-info">
+            <h3>點擊選擇多個檔案，或將多份月度紀錄檔拖拉至此區域</h3>
+            <p>支援同時載入多份 <code>YYYY_MM.msg</code> / <code>.txt</code>（自動過濾 <code>AL</code> 告警、萃取饋線與路口地址）</p>
+          </div>
+        </div>
+        <button type="button" class="btn-clear-files" id="clearFilesBtn" style="display: none;">🗑 清空檔案清單</button>
+      </div>
+      <div class="file-list-box" id="fileListBox"></div>
+    </div>
+
+    <div class="action-panel">
+      <div class="encoding-row">
+        <label for="encodingSelect">檔案編碼：</label>
+        <select id="encodingSelect" class="encoding-select">
+          <option value="UTF-8" selected>UTF-8 (標準)</option>
+          <option value="Big5">Big5 (繁中 ANSI)</option>
+        </select>
+      </div>
+      <button id="analyzeBtn" class="btn btn-primary" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        執行分析
+      </button>
+      <button id="exportCsvBtn" class="btn btn-export" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        匯出統計結果 (.csv)
+      </button>
+    </div>
+  </section>
+
+  <!-- 非同步解析進度條 -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-header">
+      <span id="progressText">準備解析檔案...</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- KPI 數據摘要 -->
+  <section class="kpi-grid" id="kpiSection" style="display: none;">
+    <div class="kpi-card">
+      <div class="label">已分析檔案 / 總掃描列數</div>
+      <div class="value" id="totalLinesVal">0</div>
+      <div class="sub" id="analyzedFilesSub">0 個檔案</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="label">符合條件筆數</div>
+      <div class="value" id="matchedLinesVal" style="color: var(--accent-blue);">0</div>
+      <div class="sub" id="dateScopeSub">日期範圍：全部日期</div>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="label">不重複圖號座標數</div>
+      <div class="value" id="uniqueCoordsVal" style="color: var(--accent-emerald);">0</div>
+      <div class="sub" id="coordModeSub">保留完整迴路後綴</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="label">圖號 × 異狀統計列數</div>
+      <div class="value" id="groupCountVal" style="color: var(--accent-amber);">0</div>
+      <div class="sub">同座標群組排列</div>
+    </div>
+  </section>
+
+  <!-- 視覺化圖表區 -->
+  <section class="charts-grid" id="chartsSection" style="display: none;">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">🔥 Top 10 高頻圖號座標</span>
+        <span class="chart-hint">點擊長條直接檢視該座標明細</span>
+      </div>
+      <div class="hbar-list" id="topCoordsChart"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">📈 每日事件趨勢分佈</span>
+        <span class="chart-hint">點擊長條可快速篩選該日（再點一次取消）</span>
+      </div>
+      <div class="vbar-container" id="dailyTrendChart"></div>
+    </div>
+  </section>
+
+  <!-- 篩選與搜尋工具列 -->
+  <section class="toolbar" id="toolbarSection" style="display: none;">
+    <div class="toolbar-row">
+      <div class="filter-group">
+        <div class="segmented" role="group" aria-label="事件過濾模式">
+          <button type="button" class="seg-btn active" id="modeAlarmBtn" title="排除「恢復正常 / 一般操作」，僅統計 AL1/AL2/AL3 告警">🚨 僅看告警 (AL1~AL3)</button>
+          <button type="button" class="seg-btn" id="modeAllBtn" title="包含恢復正常、開關操作等所有 B 座標紀錄">📋 全部紀錄 (含恢復)</button>
+        </div>
+
+        <label class="checkbox-label" title="將 B7039CA77-S1、-S2 等子迴路合併為主座標 B7039CA77 統計">
+          <input type="checkbox" id="mergeSuffixChk">
+          <span>合併 -S1~S9 子迴路</span>
+        </label>
+      </div>
+
+      <div style="font-size: 0.8rem; color: var(--text-secondary);">
+        💡 預設排除「恢復正常 (L1~L3)」，避免單次故障被重複計算為 2 次
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <div class="filter-group">
+        <div class="filter-item">
+          <span class="filter-label">📅 日期：</span>
+          <input type="date" id="dateFilterInput" class="date-control">
+          <select id="dateQuickSelect" class="select-control" style="min-width: 155px;">
+            <option value="">全部日期</option>
+          </select>
+          <button type="button" class="btn-secondary-sm" id="resetDateBtn">全部日期</button>
+        </div>
+
+        <input type="text" id="coordSearchInput" class="input-control" placeholder="🔍 搜尋座標 / 饋線 / 路名 (例：B6644、ZC55、信義路)...">
+
+        <select id="anomalySelect" class="select-control">
+          <option value="">⚡ 全部異狀類型</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主統計表格 -->
+  <section class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="sortable" data-sort="coord">圖號座標 (同座標群組) ↕</th>
+          <th class="sortable" data-sort="feeder">饋線 / 安裝位置 ↕</th>
+          <th class="sortable" data-sort="type">異狀類型 ↕</th>
+          <th>告警等級</th>
+          <th class="sortable" data-sort="count">統計次數 ↕</th>
+          <th style="width: 115px;">明細操作</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody">
+        <tr>
+          <td colspan="6" class="empty-state">
+            請先選擇或拖拉一份或多份 <code>YYYY_MM.msg</code> / <code>.txt</code> 檔案至上方區塊，再按下「執行分析」
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pagination-bar" id="paginationBar">
+      <span id="pageInfoText">顯示第 1 - 50 筆，共 0 筆</span>
+      <div class="pagination-controls">
+        <button type="button" class="btn-secondary-sm" id="prevPageBtn">◀ 上一頁</button>
+        <span id="pageNumberText" style="font-family: Consolas, monospace;">1 / 1</span>
+        <button type="button" class="btn-secondary-sm" id="nextPageBtn">下一頁 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>台電饋線自動化系統 (SCADA) 訊息紀錄分析儀表板 v4.0 ｜ 純靜態 HTML5 + JS 單檔架構</span>
+    <span>無後端・無追蹤・支援 GitHub Pages 公開部署</span>
+  </footer>
+</div>
+
+<!-- 展開明細 Modal -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div>
+        <h3 id="modalTitle" style="font-size: 1.08rem;">明細資料檢視</h3>
+        <p id="modalSubtitle" style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 3px;"></p>
+      </div>
+      <div class="modal-header-actions">
+        <button id="exportModalCsvBtn" class="btn btn-export" style="padding: 7px 14px; font-size: 0.82rem;">
+          匯出此明細 (.csv)
+        </button>
+        <button class="modal-close" id="closeModalBtn" title="關閉 (ESC)">&times;</button>
+      </div>
+    </div>
+    <div class="modal-toolbar">
+      <input type="text" id="modalSearchInput" class="input-control" style="max-width: 300px; padding: 6px 10px;" placeholder="🔍 彈窗內二次篩選關鍵字...">
+      <span id="modalCountHint" style="font-size: 0.8rem; color: var(--text-secondary);"></span>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // 全域狀態（100% 存於本機瀏覽器記憶體）
+  // ==========================================
+  let selectedFiles = [];
+  let parsedAllRecords = [];
+  let totalScannedLines = 0;
+  let analyzedFileCount = 0;
+
+  let filterMode = 'alarm';      // 'alarm' (僅 AL1~AL3) | 'all' (全部)
+  let mergeSuffix = false;       // 是否合併 -S1~S9 子迴路
+  let groupedResults = [];
+  let coordAllRecordsMap = new Map();
+  let currentFilteredData = [];
+  let currentSort = { key: 'coord', asc: true };
+
+  // 分頁設定
+  const PAGE_SIZE = 60;
+  let currentPage = 1;
+
+  // 彈窗狀態
+  let modalSourceRecords = [];
+  let modalFilteredRecords = [];
+  let modalHighlightCoord = '';
+  let modalHighlightType = null;
+  let modalShownLimit = 120;
+  let currentModalFilename = '';
+
+  // DOM 元素
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+  const fileListBox = document.getElementById('fileListBox');
+  const clearFilesBtn = document.getElementById('clearFilesBtn');
+  const encodingSelect = document.getElementById('encodingSelect');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const progressWrap = document.getElementById('progressWrap');
+  const progressText = document.getElementById('progressText');
+  const progressPct = document.getElementById('progressPct');
+  const progressFill = document.getElementById('progressFill');
+
+  const kpiSection = document.getElementById('kpiSection');
+  const chartsSection = document.getElementById('chartsSection');
+  const toolbarSection = document.getElementById('toolbarSection');
+  const topCoordsChart = document.getElementById('topCoordsChart');
+  const dailyTrendChart = document.getElementById('dailyTrendChart');
+
+  const modeAlarmBtn = document.getElementById('modeAlarmBtn');
+  const modeAllBtn = document.getElementById('modeAllBtn');
+  const mergeSuffixChk = document.getElementById('mergeSuffixChk');
+  const dateFilterInput = document.getElementById('dateFilterInput');
+  const dateQuickSelect = document.getElementById('dateQuickSelect');
+  const resetDateBtn = document.getElementById('resetDateBtn');
+  const coordSearchInput = document.getElementById('coordSearchInput');
+  const anomalySelect = document.getElementById('anomalySelect');
+  const tableBody = document.getElementById('tableBody');
+
+  const paginationBar = document.getElementById('paginationBar');
+  const pageInfoText = document.getElementById('pageInfoText');
+  const pageNumberText = document.getElementById('pageNumberText');
+  const prevPageBtn = document.getElementById('prevPageBtn');
+  const nextPageBtn = document.getElementById('nextPageBtn');
+
+  const detailModal = document.getElementById('detailModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSubtitle = document.getElementById('modalSubtitle');
+  const modalSearchInput = document.getElementById('modalSearchInput');
+  const modalCountHint = document.getElementById('modalCountHint');
+  const modalBody = document.getElementById('modalBody');
+  const exportModalCsvBtn = document.getElementById('exportModalCsvBtn');
+
+  // ==========================================
+  // 1. 多檔案選擇與拖拉
+  // ==========================================
+  dropZone.addEventListener('click', (e) => {
+    if (e.target.closest('.file-chip-remove') || e.target.closest('#clearFilesBtn')) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      addFilesToList(Array.from(e.target.files));
+      fileInput.value = '';
+    }
+  });
+
+  ['dragenter', 'dragover'].forEach(ev => {
+    dropZone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('drag-over');
+    });
+  });
+
+  ['dragleave', 'drop'].forEach(ev => {
+    dropZone.addEventListener(ev, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('drag-over');
+    });
+  });
+
+  dropZone.addEventListener('drop', (e) => {
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      addFilesToList(Array.from(e.dataTransfer.files));
+    }
+  });
+
+  function addFilesToList(newFiles) {
+    newFiles.forEach(f => {
+      const exists = selectedFiles.some(item => item.name === f.name && item.size === f.size && item.lastModified === f.lastModified);
+      if (!exists) selectedFiles.push(f);
+    });
+    renderFileList();
+  }
+
+  clearFilesBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectedFiles = [];
+    renderFileList();
+  });
+
+  function renderFileList() {
+    fileListBox.innerHTML = '';
+    if (selectedFiles.length === 0) {
+      fileListBox.classList.remove('has-files');
+      clearFilesBtn.style.display = 'none';
+      analyzeBtn.disabled = true;
+      return;
+    }
+
+    fileListBox.classList.add('has-files');
+    clearFilesBtn.style.display = 'inline-block';
+    analyzeBtn.disabled = false;
+
+    selectedFiles.forEach((file, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'file-chip';
+      const mb = file.size >= 1024 * 1024 ? `${(file.size / 1048576).toFixed(1)} MB` : `${(file.size / 1024).toFixed(1)} KB`;
+      chip.innerHTML = `
+        <span>📄 ${escapeHtml(file.name)} (${mb})</span>
+        <button type="button" class="file-chip-remove" title="移除">&times;</button>
+      `;
+      chip.querySelector('.file-chip-remove').addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        selectedFiles.splice(idx, 1);
+        renderFileList();
+      });
+      fileListBox.appendChild(chip);
+    });
+  }
+
+  // ==========================================
+  // 2. 分塊非同步解析 (支援 30 萬列+ 不卡頓)
+  // ==========================================
+  analyzeBtn.addEventListener('click', async () => {
+    if (selectedFiles.length === 0) return;
+
+    const selectedEncoding = encodingSelect.value || 'UTF-8';
+    analyzeBtn.disabled = true;
+    exportCsvBtn.disabled = true;
+    progressWrap.classList.add('active');
+    updateProgress(0, '準備讀取檔案...');
+
+    parsedAllRecords = [];
+    totalScannedLines = 0;
+    analyzedFileCount = 0;
+
+    const filesToProcess = [...selectedFiles].sort((a, b) => a.name.localeCompare(b.name));
+
+    for (let i = 0; i < filesToProcess.length; i++) {
+      const file = filesToProcess[i];
+      updateProgress(Math.round((i / filesToProcess.length) * 100), `正在讀取 ${file.name}...`);
+      try {
+        const content = await readFileWithEncoding(file, selectedEncoding);
+        await parseSingleFileChunked(file.name, content, i, filesToProcess.length);
+        analyzedFileCount++;
+      } catch (err) {
+        console.error(`讀取檔案 ${file.name} 失敗:`, err);
+      }
+    }
+
+    updateProgress(100, '正在彙整統計與繪製圖表...');
+    await yieldFrame();
+
+    dateFilterInput.value = '';
+    dateQuickSelect.value = '';
+    populateDateQuickSelect(parsedAllRecords);
+    rebuildDashboard();
+
+    progressWrap.classList.remove('active');
+    kpiSection.style.display = 'grid';
+    chartsSection.style.display = 'grid';
+    toolbarSection.style.display = 'flex';
+    exportCsvBtn.disabled = parsedAllRecords.length === 0;
+    analyzeBtn.disabled = false;
+  });
+
+  function updateProgress(pct, text) {
+    progressFill.style.width = `${pct}%`;
+    progressPct.textContent = `${pct}%`;
+    progressText.textContent = text;
+  }
+
+  function yieldFrame() {
+    return new Promise(resolve => setTimeout(resolve, 0));
+  }
+
+  function readFileWithEncoding(file, encoding) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = (e) => reject(e);
+      reader.readAsText(file, encoding);
+    });
+  }
+
+  const COORD_REGEX = /\b(B[A-Z0-9-]+)\s*\(([^)]*)\)/i;
+  const ISO_DATE_REGEX = /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/;
+
+  function extractDateString(firstCol) {
+    const m = firstCol.match(ISO_DATE_REGEX);
+    if (m) {
+      return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+    }
+    const roc = firstCol.match(/^(1\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if (roc) {
+      return `${Number(roc[1]) + 1911}-${roc[2].padStart(2, '0')}-${roc[3].padStart(2, '0')}`;
+    }
+    return '';
+  }
+
+  async function parseSingleFileChunked(fileName, text, fileIdx, totalFiles) {
+    const lines = text.split(/\r?\n/);
+    const total = lines.length;
+    const CHUNK = 15000;
+
+    for (let start = 0; start < total; start += CHUNK) {
+      const end = Math.min(start + CHUNK, total);
+      for (let i = start; i < end; i++) {
+        const rawLine = lines[i];
+        if (!rawLine) continue;
+        const line = rawLine.trim();
+        if (!line) continue;
+        totalScannedLines++;
+
+        // 快速預檢：若不含 '(' 或 ',B'/' B' 可快速跳過，大幅提升 30 萬列解析速度
+        const parenIdx = line.indexOf('(');
+        if (parenIdx === -1) continue;
+
+        const columns = line.split(',');
+        if (columns.length < 4) continue;
+
+        const col2 = columns[2] || '';
+        const match = col2.match(COORD_REGEX) || line.substring(0, parenIdx + 1).match(/\b(B[A-Z0-9-]+)\s*\(/i);
+        if (!match) continue;
+
+        const fullCoord = match[1].toUpperCase();
+        const baseCoord = fullCoord.split('-')[0];
+        const location = (match[2] || '').trim();
+
+        // 萃取饋線代號 (col2 中位於座標前的部分，例如 ZC55 或 ZR78/SJ52)
+        const coordPos = col2.toUpperCase().indexOf(fullCoord);
+        const feeder = coordPos > 0 ? col2.substring(0, coordPos).trim() : '';
+
+        const anomalyType = (columns[3] || '').trim();
+        const statusDetail = (columns[4] || '').trim();
+        const alarmLevel = (columns[6] || '').trim().toUpperCase();
+        const isAlarm = alarmLevel.startsWith('AL');
+        const dateStr = extractDateString(columns[0].trim());
+
+        parsedAllRecords.push({
+          fileName,
+          lineNumber: i + 1,
+          dateTime: columns[0].trim(),
+          dateStr,
+          feeder,
+          fullCoord,
+          baseCoord,
+          location,
+          type: anomalyType,
+          statusDetail,
+          alarmLevel,
+          isAlarm,
+          raw: rawLine
+        });
+      }
+
+      const fileProgress = ((fileIdx + end / total) / totalFiles) * 100;
+      updateProgress(Math.min(99, Math.round(fileProgress)), `解析 ${fileName} (${end.toLocaleString()} / ${total.toLocaleString()} 列)...`);
+      await yieldFrame();
+    }
+  }
+
+  // ==========================================
+  // 3. 聚合統計、圖表繪製與篩選
+  // ==========================================
+  function populateDateQuickSelect(records) {
+    const dateSet = new Set();
+    records.forEach(r => { if (r.dateStr) dateSet.add(r.dateStr); });
+    const sortedDates = Array.from(dateSet).sort();
+
+    if (sortedDates.length > 0) {
+      dateFilterInput.min = sortedDates[0];
+      dateFilterInput.max = sortedDates[sortedDates.length - 1];
+    } else {
+      dateFilterInput.removeAttribute('min');
+      dateFilterInput.removeAttribute('max');
+    }
+
+    dateQuickSelect.innerHTML = `<option value="">全部日期 (${sortedDates.length} 天)</option>`;
+    sortedDates.forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d;
+      opt.textContent = d;
+      dateQuickSelect.appendChild(opt);
+    });
+  }
+
+  function getActiveDateFilter() {
+    return (dateFilterInput.value || dateQuickSelect.value || '').trim();
+  }
+
+  function rebuildDashboard() {
+    const activeDate = getActiveDateFilter();
+
+    // 先依「告警模式」過濾（供每日趨勢圖使用）
+    const modeRecords = filterMode === 'alarm'
+      ? parsedAllRecords.filter(r => r.isAlarm)
+      : parsedAllRecords;
+
+    // 每日趨勢資料
+    const dailyCountMap = new Map();
+    modeRecords.forEach(r => {
+      if (!r.dateStr) return;
+      dailyCountMap.set(r.dateStr, (dailyCountMap.get(r.dateStr) || 0) + 1);
+    });
+
+    // 再依「日期」過濾
+    const scopedRecords = activeDate
+      ? modeRecords.filter(r => r.dateStr === activeDate)
+      : modeRecords;
+
+    const groupMap = new Map();
+    coordAllRecordsMap = new Map();
+    const anomalyTypeSet = new Set();
+
+    scopedRecords.forEach(rec => {
+      const coordKey = mergeSuffix ? rec.baseCoord : rec.fullCoord;
+      anomalyTypeSet.add(rec.type);
+
+      if (!coordAllRecordsMap.has(coordKey)) {
+        coordAllRecordsMap.set(coordKey, []);
+      }
+      coordAllRecordsMap.get(coordKey).push(rec);
+
+      const groupKey = `${coordKey}|||${rec.type}`;
+      if (!groupMap.has(groupKey)) {
+        groupMap.set(groupKey, {
+          coord: coordKey,
+          feederSet: new Set(),
+          locSet: new Set(),
+          levelCount: new Map(),
+          type: rec.type,
+          records: []
+        });
+      }
+      const g = groupMap.get(groupKey);
+      if (rec.feeder) g.feederSet.add(rec.feeder);
+      if (rec.location) g.locSet.add(rec.location);
+      const lvl = rec.alarmLevel || 'OTHER';
+      g.levelCount.set(lvl, (g.levelCount.get(lvl) || 0) + 1);
+      g.records.push(rec);
+    });
+
+    groupedResults = Array.from(groupMap.values()).map(g => ({
+      coord: g.coord,
+      feeder: Array.from(g.feederSet).join(' / ') || '—',
+      location: Array.from(g.locSet)[0] || '—',
+      levels: Array.from(g.levelCount.entries()).sort((a, b) => b[1] - a[1]),
+      type: g.type,
+      count: g.records.length,
+      records: g.records
+    }));
+
+    // 保留選擇的異狀類型
+    const prevType = anomalySelect.value;
+    const sortedTypes = Array.from(anomalyTypeSet).sort((a, b) => a.localeCompare(b, 'zh-TW'));
+    anomalySelect.innerHTML = `<option value="">⚡ 全部異狀類型 (${sortedTypes.length} 種)</option>`;
+    sortedTypes.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = t;
+      anomalySelect.appendChild(opt);
+    });
+    if (prevType && anomalyTypeSet.has(prevType)) anomalySelect.value = prevType;
+
+    // 更新 KPI
+    document.getElementById('totalLinesVal').textContent = totalScannedLines.toLocaleString();
+    document.getElementById('analyzedFilesSub').textContent = `已合併 ${analyzedFileCount} 個檔案`;
+    document.getElementById('matchedLinesVal').textContent = scopedRecords.length.toLocaleString();
+    document.getElementById('dateScopeSub').textContent = `${filterMode === 'alarm' ? '僅告警 (AL)' : '全部紀錄'} ｜ ${activeDate || '全部日期'}`;
+    document.getElementById('uniqueCoordsVal').textContent = coordAllRecordsMap.size.toLocaleString();
+    document.getElementById('coordModeSub').textContent = mergeSuffix ? '已合併 -S1~S9 子迴路' : '保留完整迴路後綴';
+    document.getElementById('groupCountVal').textContent = groupedResults.length.toLocaleString();
+
+    renderTopCoordsChart();
+    renderDailyTrendChart(dailyCountMap, activeDate);
+
+    currentPage = 1;
+    applyFilterAndSort(currentSort.key, currentSort.asc);
+  }
+
+  function renderTopCoordsChart() {
+    topCoordsChart.innerHTML = '';
+    const entries = Array.from(coordAllRecordsMap.entries())
+      .map(([coord, recs]) => ({ coord, count: recs.length }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 10);
+
+    if (entries.length === 0) {
+      topCoordsChart.innerHTML = '<div style="color:var(--text-secondary); font-size:0.82rem;">無資料</div>';
+      return;
+    }
+
+    const maxVal = entries[0].count || 1;
+    entries.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'hbar-row';
+      row.title = `點擊檢視 ${item.coord} 的 ${item.count} 筆明細`;
+      const pct = Math.max(4, Math.round((item.count / maxVal) * 100));
+      row.innerHTML = `
+        <span class="hbar-label">${escapeHtml(item.coord)}</span>
+        <div class="hbar-track"><div class="hbar-fill" style="width:${pct}%"></div></div>
+        <span class="hbar-val">${item.count.toLocaleString()}</span>
+      `;
+      row.addEventListener('click', () => openCoordAllModal(item.coord));
+      topCoordsChart.appendChild(row);
+    });
+  }
+
+  function renderDailyTrendChart(dailyMap, activeDate) {
+    dailyTrendChart.innerHTML = '';
+    const entries = Array.from(dailyMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+
+    if (entries.length === 0) {
+      dailyTrendChart.innerHTML = '<div style="color:var(--text-secondary); font-size:0.82rem;">無日期趨勢資料</div>';
+      return;
+    }
+
+    const maxVal = Math.max(...entries.map(e => e[1]), 1);
+    entries.forEach(([dateStr, count]) => {
+      const col = document.createElement('div');
+      col.className = 'vbar-col' + (dateStr === activeDate ? ' active-date' : '');
+      col.title = `${dateStr}：${count.toLocaleString()} 筆（點擊篩選此日）`;
+      const heightPct = Math.max(5, Math.round((count / maxVal) * 100));
+      const shortDate = dateStr.slice(5); // MM-DD
+      col.innerHTML = `
+        <span class="vbar-num">${count > 999 ? (count / 1000).toFixed(1) + 'k' : count}</span>
+        <div class="vbar-fill" style="height:${heightPct}%"></div>
+        <span class="vbar-date">${escapeHtml(shortDate)}</span>
+      `;
+      col.addEventListener('click', () => {
+        if (getActiveDateFilter() === dateStr) {
+          dateFilterInput.value = '';
+          dateQuickSelect.value = '';
+        } else {
+          dateFilterInput.value = dateStr;
+          dateQuickSelect.value = dateStr;
+        }
+        rebuildDashboard();
+      });
+      dailyTrendChart.appendChild(col);
+    });
+  }
+
+  // ==========================================
+  // 4. 篩選、排序與分頁表格渲染
+  // ==========================================
+  function applyFilterAndSort(sortKey = currentSort.key, sortAsc = currentSort.asc) {
+    currentSort = { key: sortKey, asc: sortAsc };
+    const kw = coordSearchInput.value.trim().toUpperCase();
+    const selectedAnomaly = anomalySelect.value;
+
+    currentFilteredData = groupedResults.filter(item => {
+      const matchKw = !kw ||
+        item.coord.toUpperCase().includes(kw) ||
+        item.feeder.toUpperCase().includes(kw) ||
+        item.location.toUpperCase().includes(kw);
+      const matchType = !selectedAnomaly || item.type === selectedAnomaly;
+      return matchKw && matchType;
+    });
+
+    currentFilteredData.sort((a, b) => {
+      if (sortKey === 'coord') {
+        const cmp = sortAsc ? a.coord.localeCompare(b.coord) : b.coord.localeCompare(a.coord);
+        return cmp !== 0 ? cmp : b.count - a.count;
+      } else if (sortKey === 'feeder') {
+        const cmp = sortAsc ? a.feeder.localeCompare(b.feeder) : b.feeder.localeCompare(a.feeder);
+        return cmp !== 0 ? cmp : a.coord.localeCompare(b.coord);
+      } else if (sortKey === 'type') {
+        const cmp = sortAsc ? a.type.localeCompare(b.type, 'zh-TW') : b.type.localeCompare(a.type, 'zh-TW');
+        return cmp !== 0 ? cmp : a.coord.localeCompare(b.coord);
+      } else if (sortKey === 'count') {
+        const cmp = sortAsc ? a.count - b.count : b.count - a.count;
+        return cmp !== 0 ? cmp : a.coord.localeCompare(b.coord);
+      }
+      return 0;
+    });
+
+    renderTablePage();
+  }
+
+  function renderTablePage() {
+    tableBody.innerHTML = '';
+    const totalRows = currentFilteredData.length;
+
+    if (totalRows === 0) {
+      paginationBar.classList.remove('active');
+      tableBody.innerHTML = `<tr><td colspan="6" class="empty-state">查無符合目前篩選條件的資料</td></tr>`;
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(totalRows / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const startIdx = (currentPage - 1) * PAGE_SIZE;
+    const endIdx = Math.min(startIdx + PAGE_SIZE, totalRows);
+    const pageSlice = currentFilteredData.slice(startIdx, endIdx);
+
+    const fragment = document.createDocumentFragment();
+    let prevCoord = null;
+    let groupAlt = false;
+
+    pageSlice.forEach(item => {
+      const isNewCoordGroup = item.coord !== prevCoord;
+      if (isNewCoordGroup) {
+        groupAlt = !groupAlt;
+        prevCoord = item.coord;
+      }
+
+      const tr = document.createElement('tr');
+      if (isNewCoordGroup) tr.classList.add('coord-group-start');
+      if (groupAlt) tr.classList.add('coord-group-alt');
+
+      // 1. 座標
+      const tdCoord = document.createElement('td');
+      const totalForThisCoord = coordAllRecordsMap.get(item.coord)?.length || item.count;
+      if (isNewCoordGroup || currentSort.key !== 'coord') {
+        const coordBtn = document.createElement('button');
+        coordBtn.className = 'coord-btn';
+        coordBtn.title = `檢視 ${item.coord} 全部 ${totalForThisCoord} 筆明細`;
+        coordBtn.innerHTML = `<span>${escapeHtml(item.coord)}</span><span style="font-size:0.72rem; opacity:0.85;">(${totalForThisCoord}筆)</span>`;
+        coordBtn.onclick = () => openCoordAllModal(item.coord);
+        tdCoord.appendChild(coordBtn);
+      } else {
+        const subSpan = document.createElement('span');
+        subSpan.className = 'coord-sub-badge';
+        subSpan.textContent = `↳ ${item.coord}`;
+        subSpan.onclick = () => openCoordAllModal(item.coord);
+        tdCoord.appendChild(subSpan);
+      }
+
+      // 2. 饋線 / 安裝位置
+      const tdLoc = document.createElement('td');
+      tdLoc.innerHTML = `${item.feeder !== '—' ? `<span class="feeder-tag">${escapeHtml(item.feeder)}</span>` : ''}<span class="loc-text">${escapeHtml(item.location)}</span>`;
+
+      // 3. 異狀類型
+      const tdType = document.createElement('td');
+      tdType.textContent = item.type;
+
+      // 4. 告警等級
+      const tdLvl = document.createElement('td');
+      tdLvl.innerHTML = item.levels.slice(0, 2).map(([lvl, cnt]) => {
+        const cls = lvl === 'AL1' ? 'lvl-al1' : lvl === 'AL2' ? 'lvl-al2' : lvl === 'AL3' ? 'lvl-al3' : 'lvl-norm';
+        return `<span class="level-pill ${cls}">${escapeHtml(lvl)}×${cnt}</span>`;
+      }).join('');
+
+      // 5. 次數
+      const tdCount = document.createElement('td');
+      tdCount.innerHTML = `<span class="count-num">${item.count.toLocaleString()}</span> <span style="color:var(--text-secondary); font-size:0.78rem;">次</span>`;
+
+      // 6. 操作
+      const tdAction = document.createElement('td');
+      const expandBtn = document.createElement('button');
+      expandBtn.className = 'btn btn-expand';
+      expandBtn.textContent = '展開明細';
+      expandBtn.onclick = () => openSpecificAnomalyModal(item);
+      tdAction.appendChild(expandBtn);
+
+      tr.appendChild(tdCoord);
+      tr.appendChild(tdLoc);
+      tr.appendChild(tdType);
+      tr.appendChild(tdLvl);
+      tr.appendChild(tdCount);
+      tr.appendChild(tdAction);
+      fragment.appendChild(tr);
+    });
+
+    tableBody.appendChild(fragment);
+
+    paginationBar.classList.add('active');
+    pageInfoText.textContent = `顯示第 ${startIdx + 1} - ${endIdx} 筆，共 ${totalRows.toLocaleString()} 筆`;
+    pageNumberText.textContent = `${currentPage} / ${totalPages}`;
+    prevPageBtn.disabled = currentPage <= 1;
+    nextPageBtn.disabled = currentPage >= totalPages;
+  }
+
+  // ==========================================
+  // 5. 明細彈窗（漸進式載入 + 彈窗內二次搜尋）
+  // ==========================================
+  function openCoordAllModal(coord) {
+    const records = coordAllRecordsMap.get(coord) || [];
+    const activeDate = getActiveDateFilter();
+    modalSourceRecords = records;
+    modalHighlightCoord = coord;
+    modalHighlightType = null;
+    currentModalFilename = `${coord}_${activeDate || '全部日期'}_全部明細.csv`;
+
+    modalTitle.innerHTML = `📍 圖號座標總覽：<span style="color: var(--accent-cyan); font-family: Consolas, monospace;">${escapeHtml(coord)}</span>`;
+    modalSubtitle.textContent = `範圍：${filterMode === 'alarm' ? '僅告警 (AL)' : '全部紀錄'} ｜ ${activeDate || '全部日期'} ｜ 共 ${records.length.toLocaleString()} 筆`;
+    modalSearchInput.value = '';
+    modalShownLimit = 120;
+    filterAndRenderModal();
+    detailModal.classList.add('active');
+  }
+
+  function openSpecificAnomalyModal(item) {
+    const activeDate = getActiveDateFilter();
+    modalSourceRecords = item.records;
+    modalHighlightCoord = item.coord;
+    modalHighlightType = item.type;
+    currentModalFilename = `${item.coord}_${item.type}_${activeDate || '全部日期'}_明細.csv`;
+
+    modalTitle.innerHTML = `📍 <span style="color: var(--accent-cyan); font-family: Consolas, monospace;">${escapeHtml(item.coord)}</span> ｜ ⚡ <span style="color: var(--accent-amber);">${escapeHtml(item.type)}</span>`;
+    modalSubtitle.textContent = `饋線：${item.feeder} ｜ 位置：${item.location} ｜ 共 ${item.count.toLocaleString()} 筆`;
+    modalSearchInput.value = '';
+    modalShownLimit = 120;
+    filterAndRenderModal();
+    detailModal.classList.add('active');
+  }
+
+  function filterAndRenderModal() {
+    const kw = modalSearchInput.value.trim().toLowerCase();
+    modalFilteredRecords = kw
+      ? modalSourceRecords.filter(r => r.raw.toLowerCase().includes(kw))
+      : modalSourceRecords;
+
+    modalBody.innerHTML = '';
+    const toShow = modalFilteredRecords.slice(0, modalShownLimit);
+    modalCountHint.textContent = `符合 ${modalFilteredRecords.length.toLocaleString()} 筆（目前顯示 ${toShow.length.toLocaleString()} 筆）`;
+
+    const fragment = document.createDocumentFragment();
+    toShow.forEach(rec => {
+      const div = document.createElement('div');
+      div.className = 'raw-log-item';
+
+      let safeHtml = escapeHtml(rec.raw);
+      if (modalHighlightCoord) {
+        safeHtml = safeHtml.replace(escapeHtml(rec.fullCoord), `<span class="hl-coord">${escapeHtml(rec.fullCoord)}</span>`);
+      }
+      const targetType = modalHighlightType || rec.type;
+      if (targetType) {
+        safeHtml = safeHtml.replace(escapeHtml(targetType), `<span class="hl-type">${escapeHtml(targetType)}</span>`);
+      }
+
+      const lvlCls = rec.alarmLevel === 'AL1' ? 'lvl-al1' : rec.alarmLevel === 'AL2' ? 'lvl-al2' : rec.alarmLevel === 'AL3' ? 'lvl-al3' : 'lvl-norm';
+
+      div.innerHTML = `
+        <div class="log-meta">
+          <span class="log-file-tag">${escapeHtml(rec.fileName)} #${rec.lineNumber}</span>
+          <span><span class="level-pill ${lvlCls}">${escapeHtml(rec.alarmLevel || '-')}</span> <span class="log-date-tag">${escapeHtml(rec.dateStr)}</span></span>
+        </div>
+        <span style="flex:1;">${safeHtml}</span>
+      `;
+      fragment.appendChild(div);
+    });
+
+    if (modalFilteredRecords.length > modalShownLimit) {
+      const moreBtn = document.createElement('button');
+      moreBtn.className = 'btn btn-secondary-sm';
+      moreBtn.style.width = '100%';
+      moreBtn.style.marginTop = '8px';
+      moreBtn.textContent = `載入更多明細（還有 ${(modalFilteredRecords.length - modalShownLimit).toLocaleString()} 筆）`;
+      moreBtn.onclick = () => {
+        modalShownLimit += 200;
+        filterAndRenderModal();
+      };
+      fragment.appendChild(moreBtn);
+    }
+
+    modalBody.appendChild(fragment);
+  }
+
+  // ==========================================
+  // 6. CSV 匯出 (UTF-8 BOM)
+  // ==========================================
+  exportCsvBtn.addEventListener('click', () => {
+    if (currentFilteredData.length === 0) return;
+    const activeDate = getActiveDateFilter();
+    const headers = ['模式', '日期篩選', '圖號座標', '饋線代號', '安裝位置', '異狀類型', '告警等級分佈', '統計次數'];
+    const rows = currentFilteredData.map(item => [
+      csvEscape(filterMode === 'alarm' ? '僅告警(AL)' : '全部紀錄'),
+      csvEscape(activeDate || '全部日期'),
+      csvEscape(item.coord),
+      csvEscape(item.feeder),
+      csvEscape(item.location),
+      csvEscape(item.type),
+      csvEscape(item.levels.map(([k, v]) => `${k}:${v}`).join(' ')),
+      item.count
+    ]);
+    downloadCsv([headers, ...rows], `SCADA異狀統計_${activeDate || '全部日期'}.csv`);
+  });
+
+  exportModalCsvBtn.addEventListener('click', () => {
+    if (modalFilteredRecords.length === 0) return;
+    const headers = ['來源檔案', '原始行號', '日期時間', '告警等級', '饋線代號', '完整座標', '安裝位置', '異狀類型', '狀態內容', '原始完整訊息'];
+    const rows = modalFilteredRecords.map(rec => [
+      csvEscape(rec.fileName),
+      rec.lineNumber,
+      csvEscape(rec.dateTime),
+      csvEscape(rec.alarmLevel),
+      csvEscape(rec.feeder),
+      csvEscape(rec.fullCoord),
+      csvEscape(rec.location),
+      csvEscape(rec.type),
+      csvEscape(rec.statusDetail),
+      csvEscape(rec.raw)
+    ]);
+    downloadCsv([headers, ...rows], currentModalFilename);
+  });
+
+  function downloadCsv(rowsArray, filename) {
+    const csvContent = rowsArray.map(r => r.join(',')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function csvEscape(val) {
+    const str = String(val ?? '');
+    if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }
+
+  // ==========================================
+  // 7. 事件監聽
+  // ==========================================
+  modeAlarmBtn.addEventListener('click', () => {
+    filterMode = 'alarm';
+    modeAlarmBtn.classList.add('active');
+    modeAllBtn.classList.remove('active');
+    rebuildDashboard();
+  });
+
+  modeAllBtn.addEventListener('click', () => {
+    filterMode = 'all';
+    modeAllBtn.classList.add('active');
+    modeAlarmBtn.classList.remove('active');
+    rebuildDashboard();
+  });
+
+  mergeSuffixChk.addEventListener('change', () => {
+    mergeSuffix = mergeSuffixChk.checked;
+    rebuildDashboard();
+  });
+
+  dateFilterInput.addEventListener('change', () => {
+    dateQuickSelect.value = '';
+    rebuildDashboard();
+  });
+
+  dateQuickSelect.addEventListener('change', () => {
+    dateFilterInput.value = dateQuickSelect.value;
+    rebuildDashboard();
+  });
+
+  resetDateBtn.addEventListener('click', () => {
+    dateFilterInput.value = '';
+    dateQuickSelect.value = '';
+    rebuildDashboard();
+  });
+
+  coordSearchInput.addEventListener('input', () => {
+    currentPage = 1;
+    applyFilterAndSort();
+  });
+
+  anomalySelect.addEventListener('change', () => {
+    currentPage = 1;
+    applyFilterAndSort();
+  });
+
+  prevPageBtn.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage--;
+      renderTablePage();
+    }
+  });
+
+  nextPageBtn.addEventListener('click', () => {
+    currentPage++;
+    renderTablePage();
+  });
+
+  document.querySelectorAll('th.sortable').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.getAttribute('data-sort');
+      const asc = currentSort.key === key ? !currentSort.asc : true;
+      currentPage = 1;
+      applyFilterAndSort(key, asc);
+    });
+  });
+
+  modalSearchInput.addEventListener('input', () => {
+    modalShownLimit = 120;
+    filterAndRenderModal();
+  });
+
+  closeModalBtn.addEventListener('click', () => detailModal.classList.remove('active'));
+  detailModal.addEventListener('click', (e) => {
+    if (e.target === detailModal) detailModal.classList.remove('active');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && detailModal.classList.contains('active')) {
+      detailModal.classList.remove('active');
+    }
+  });
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+</script>
+
+</body>
+</html>
