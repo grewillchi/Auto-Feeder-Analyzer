@@ -33,6 +33,7 @@
 ```text
 scada-analyzer-github/
 ├── index.html   # 儀表板主程式（單檔純靜態，無外部依賴）
+├── Tool.html   # 工作站導覽管理
 ├── README.md    # 說明文件與 GitHub Pages 部署教學
 ├── .nojekyll    # 停用 GitHub Pages Jekyll 編譯，確保靜態檔案直接輸出
 └── LICENSE      # MIT 開源授權條款
